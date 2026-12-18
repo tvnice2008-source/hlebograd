@@ -182,7 +182,7 @@ export class TownRoom extends DurableObject {
     if (data.type === 'chat') {
       const now = Date.now();
       if (now - Number(p.lastChatAt || 0) < 1500) return;
-      const text = String(data.text || '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim().slice(0, 160);
+      const text = String(data.text || '').replace(/[\\x00-\\x1f\\x7f]/g, ' ').trim().slice(0, 160);
       if (!text) return;
       p.lastChatAt = now; ws.serializeAttachment(p);
       const payload = JSON.stringify({ type: 'chat', username: p.username, text, at: now });
