@@ -190,7 +190,7 @@ export class TownRoom extends DurableObject {
   webSocketClose(ws) { try { ws.close(); } catch {} this.broadcast(); }
   webSocketError(ws) { try { ws.close(); } catch {} this.broadcast(); }
   broadcast() {
-    const players = this.ctx.getWebSockets().map(ws => ws.deserializeAttachment()).filter(Boolean);
+    const players = this.ctx.getWebSockets().map(ws => ws.deserializeAttachment()).filter(Boolean).map(p => ({ username: p.username, place: p.place, x: p.x, y: p.y }));
     const payload = JSON.stringify({ type: 'presence', players });
     for (const ws of this.ctx.getWebSockets()) { try { ws.send(payload); } catch {} }
   }
