@@ -115,14 +115,15 @@ async function handleApi(request, env) {
   if (path === '/api/score' && request.method === 'POST') {
     const user = await currentUser(request, env);
     if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
-    const { score } = await bodyJson(request, 2048);
-    if (!validScore(score)) return json({ error: 'Некорректный рекорд.' }, 400);
-    const normalizedScore = BigInt(score).toString();
-    const old = await env.DB.prepare('SELECT score FROM scores WHERE user_id=?').bind(user.id).first();
-    const best = old && (old.score.length > normalizedScore.length || (old.score.length === normalizedScore.length && old.score > normalizedScore)) ? old.score : normalizedScore;
+    const { event } = await bodyJson(request, 2048);
+    if (event !== 'bread_sale') return json({ error: 'Рейтинг принимает только подтверждённые продажи хлеба.' }, 400);
+    const old = await env.DB.prepare('SELECT score,updated_at FROM scores WHERE user_id=?').bind(user.id).first();
+    const now = Date.now();
+    if (old && now - Number(old.updated_at) < 2500) return json({ error: 'Слишком частые продажи для рейтинга. Подожди пару секунд.' }, 429);
+    const score = (BigInt(old?.score || '0') + 1n).toString();
     await env.DB.prepare(`INSERT INTO scores (user_id,score,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET score=excluded.score,updated_at=excluded.updated_at`)
-      .bind(user.id, best, Date.now()).run();
-    return json({ score: best });
+      .bind(user.id, score, now).run();
+    return json({ score });
   }
 
   if (path === '/api/save' && request.method === 'GET') {
