@@ -64,7 +64,6 @@ async function bodyJson(request, max = 120000) {
   try { return JSON.parse(text || '{}'); } catch { throw new Error('Некорректный JSON.'); }
 }
 const validName = name => typeof name === 'string' && /^[\p{L}\p{N}_-]{3,18}$/u.test(name);
-const validScore = score => typeof score === 'string' && /^\d{1,60}$/.test(score);
 
 async function handleApi(request, env) {
   const url = new URL(request.url);
