@@ -1,4 +1,4 @@
-name = "hlebograd-online"
+name = "hlebograd"
 main = "src/index.js"
 compatibility_date = "2026-12-18"
 
@@ -10,8 +10,7 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "hlebograd-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
-
+database_id = "8ff2af51-e2cf-4cda-8299-c10129dfd8ef"
 [[durable_objects.bindings]]
 name = "TOWN_ROOMS"
 class_name = "TownRoom"
