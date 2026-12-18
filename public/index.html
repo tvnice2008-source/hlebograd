@@ -293,9 +293,13 @@ let taps=0,lastTap=0,lastTree=-1;document.querySelectorAll('.tree').forEach((t,i
 document.addEventListener('click',e=>{const b=e.target.closest?.('.building');if(!b)return;e.preventDefault();if(b.disabled&&b.dataset.place!=='bakery')return;open(b.dataset.place)},true);$('close').onclick=close;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))close()});$('infoClose').onclick=()=>$('infoModal').classList.remove('show');$('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal'))$('infoModal').classList.remove('show')});document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){close();$('infoModal').classList.remove('show');return}
  if(!activePlace)return;
- const k=e.key.toLowerCase(),dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
- if(dirs[k]){e.preventDefault();moveRoom(...dirs[k])}
- if(k==='e'||k===' '){e.preventDefault();interactBufferUntil=Date.now()+180;interactRoom()}
+ // Use physical key codes as well as key values so controls work with any keyboard layout (including Russian).
+ const k=(e.key||'').toLowerCase();
+ const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ const physicalDirs={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+ const direction=dirs[k]||physicalDirs[e.code];
+ if(direction){e.preventDefault();moveRoom(...direction);return}
+ if(k==='e'||e.code==='KeyE'||k===' '||e.code==='Space'){e.preventDefault();interactBufferUntil=Date.now()+180;interactRoom()}
 });
 $('interactBtn').onclick=interactRoom;
 document.querySelectorAll('[data-move]').forEach(b=>{const [dx,dy]=b.dataset.move.split(',').map(Number);b.addEventListener('pointerdown',e=>{e.preventDefault();moveRoom(dx,dy)})});$('saveName').onclick=()=>{const n=$('nickname').value.trim().replace(/[<>]/g,'').slice(0,16);if(!n){toast('Введи имя');return}s.name=n;persist();toast('Профиль обновлён')};$('claimDaily').onclick=()=>{action('claimDaily');render()};$('waitHour').onclick=waitHour;$('openTasks').onclick=tasks;$('openAchievements').onclick=showAchievements;$('openSettings').onclick=settings;
