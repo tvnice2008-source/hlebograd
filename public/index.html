@@ -231,7 +231,8 @@ n.roomsVisited=Array.isArray(n.roomsVisited)?[...new Set(n.roomsVisited.filter(v
 n.npcQuests=n.npcQuests&&typeof n.npcQuests==='object'?{baker:0,merchant:0,librarian:0,...n.npcQuests}: {baker:0,merchant:0,librarian:0};for(const k of ['baker','merchant','librarian'])n.npcQuests[k]=Math.max(0,Math.min(2,Math.floor(Number(n.npcQuests[k])||0)));
 n.npcTrust=n.npcTrust&&typeof n.npcTrust==='object'?n.npcTrust:{};n.libraryQuestStart=Math.max(0,Math.floor(Number(n.libraryQuestStart)||0));
 return n}
-function load(){try{let x=parseSave(localStorage.getItem(KEY));if(!x){const old=parseSave(localStorage.getItem(OLD));if(old){x={...old,version:2,oven:Math.max(1,Number(old.upgrade||0)+1),mill:0};say('Старое сохранение перенесено в новую версию.')}}return normalise(x||base)}catch{return normalise(base)}}
+function load(){try{let x=parseSave(localStorage.getItem(KEY));if(!x){const old=parseSave(localStorage.getItem(OLD));if(old){x={...old,version:2,oven:Math.max(1,Number(old.upgrade||0)+1),mill:0};console.info('Старое сохранение перенесено в новую версию.')}}return normalise(x||base)}catch{return normalise(base)}}
+s=load();
 function persist(){try{s.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(s));dirty=false;$('saveStatus').textContent='Сохранено'}catch(e){$('saveStatus').textContent='Ошибка сохранения';say('Не удалось сохранить игру. Освободи место в браузере.')}render()}
 function mark(){dirty=true;$('saveStatus').textContent='Есть изменения'}
 function B(x){return BigInt(String(x))}
