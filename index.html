@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#18251e">
+<meta name="description" content="Исследуй Хлебоград, развивай производство и раскрывай тайны старого города."><title>Хлебоград — Тайна последней буханки · 0.7</title>
+<style>
+:root{color-scheme:dark;--bg:#15221b;--panel:#22352a;--panel2:#2c4434;--line:#ffffff1b;--gold:#f3c96d;--cream:#f6ecd4;--muted:#aebfae;--green:#9dc58a;--red:#df8b75;--blue:#8ebac2}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#466449 0,#1d3024 48%,#121d17 100%);color:var(--cream);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}button,input{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;background:var(--gold);color:#1d291e;font-weight:850;cursor:pointer;box-shadow:0 3px 0 #ad8543;transition:transform .12s,filter .12s}button:active{transform:translateY(2px);box-shadow:0 1px 0 #ad8543}button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.7)}button.secondary{background:#dce7d4;box-shadow:0 3px 0 #93a68c}button.ghost{background:#425d49;color:white;box-shadow:0 3px 0 #2b4032}button.danger{background:#d88b78;box-shadow:0 3px 0 #99594d}.wrap{max-width:1120px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.logo{font-size:clamp(23px,4vw,35px);font-weight:1000;letter-spacing:.5px}.logo span{color:var(--gold)}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#203329e8;font-weight:850;min-width:105px;text-align:center}.pill small{display:block;color:var(--muted);font-size:11px;font-weight:650}.panel{background:linear-gradient(145deg,#2b4233,#1e3026);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 12px 35px #0003}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.intro h1{font-size:19px;margin:0}.intro p{margin:3px 0 0;color:var(--muted);font-size:13px}.profile{display:flex;gap:7px}.profile input{min-width:0;width:140px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#17271e;color:white}.map{position:relative;overflow:hidden;min-height:510px;border:4px solid #a99b6d;border-radius:16px;background-color:#72915d;background-image:radial-gradient(ellipse at 18% 24%,#86a66b 0 12%,transparent 13%),radial-gradient(ellipse at 85% 72%,#5f8052 0 16%,transparent 17%),linear-gradient(28deg,transparent 46%,#d4c18c 46.5% 50%,transparent 50.5%),linear-gradient(112deg,transparent 46%,#d4c18c 46.5% 50%,transparent 50.5%),repeating-linear-gradient(45deg,#ffffff08 0 2px,transparent 2px 14px)}.map:before{content:"";position:absolute;left:-4%;right:-4%;top:67%;height:70px;background:#5799a3;border-block:6px solid #b8d2ad;transform:rotate(-8deg);box-shadow:0 0 0 3px #477f77}.map:after{content:"";position:absolute;left:0;right:0;top:48%;height:22px;background:#ddc994;border-block:2px solid #ac9669;transform:rotate(-14deg);opacity:.9}.map-label{position:absolute;z-index:2;left:12px;top:10px;padding:6px 10px;background:#203528dc;border-radius:9px;font-size:12px;font-weight:900;letter-spacing:.4px}.tree{position:absolute;z-index:1;font-size:29px;filter:drop-shadow(0 3px 0 #42603c);cursor:pointer;user-select:none;transition:transform .15s}.tree:active{transform:scale(.85)}.building{position:absolute;z-index:3;transform:translate(-50%,-50%);width:116px;min-height:100px;padding:7px 5px 8px;border:2px solid #60482f;border-radius:13px;background:linear-gradient(#f6e2b9,#d5b77f);color:#352b1e;box-shadow:0 5px 0 #796044,0 8px 14px #20332188;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.building .emoji{font-size:36px;line-height:1.15}.building strong{font-size:12px}.building small{font-size:10px;color:#62513b;font-weight:800}.building:hover:not(:disabled){filter:brightness(1.08);transform:translate(-50%,-54%)}.building.locked{background:linear-gradient(#a7aea1,#747f72);filter:saturate(.55)}.building.secret{border:2px dashed #fff0a8;background:#4d5543;color:#fff4ce}.building:disabled{opacity:.78}.map-tip{position:absolute;z-index:2;bottom:10px;left:10px;right:10px;text-align:center;padding:7px;background:#203528d9;border-radius:9px;color:#e8e3c9;font-size:12px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px}.section-title{font-size:16px;font-weight:950;margin:0 0 8px}.task,.statrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.task:last-child,.statrow:last-child{border:0}.task p{margin:2px 0 0;color:var(--muted);font-size:12px}.task b,.statrow b{font-variant-numeric:tabular-nums}.bar{height:8px;background:#14241a;border-radius:10px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}.badge{display:inline-block;padding:3px 7px;border-radius:7px;background:#526d54;color:#e7f2dc;font-size:10px;font-weight:900}.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:13px 2px}.modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:14px;background:#07110bdc;backdrop-filter:blur(5px)}.modal.show{display:flex}.room{width:min(580px,100%);max-height:min(90dvh,800px);overflow:auto;background:linear-gradient(145deg,#344d3a,#1b2c22);border:1px solid #ffffff30;border-radius:20px;padding:18px;box-shadow:0 20px 70px #000a}.room-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.room-head h2{margin:0;font-size:21px}.room-art{text-align:center;font-size:72px;padding:14px 0 3px}.room-desc{color:#d1ddce;margin:5px 0 12px}.room-note{font-size:12px;color:var(--muted);margin:10px 0}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{min-height:46px}.room-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.metric{padding:9px;border-radius:10px;background:#14251c;text-align:center}.metric b{display:block;color:var(--gold)}.metric small{color:var(--muted);font-size:10px}.toast{position:fixed;z-index:20;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,18px);background:var(--gold);color:#1b281d;padding:11px 16px;border-radius:12px;font-weight:900;opacity:0;transition:.2s;pointer-events:none;text-align:center;max-width:92%;box-shadow:0 8px 25px #0005}.toast.on{opacity:1;transform:translate(-50%,0)}.toolbar{display:flex;gap:7px;flex-wrap:wrap}.toolbar button{font-size:12px;padding:8px 10px}.tiny{font-size:11px;color:var(--muted)}.hidden{display:none!important}.achievement{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.achievement:last-child{border:0}.achievement .ico{font-size:23px}.achievement small{display:block;color:var(--muted)}.achievement.locked{opacity:.5}.inventory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.inv-item{background:#14251c;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.inv-item b{display:block;color:var(--gold);font-size:18px}.inv-item small{color:var(--muted);font-size:11px}.daily{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.daily .bar{flex:1;min-width:100px;margin:0}.daily strong{white-space:nowrap}@media(max-width:500px){.inventory{grid-template-columns:repeat(2,1fr)}}.notice{border-left:3px solid var(--gold);padding:8px 10px;background:#17271f;border-radius:0 9px 9px 0;color:#d9e3d3;font-size:12px;margin-top:10px}@media(max-width:700px){.wrap{padding:10px}.map{min-height:540px}.building{width:98px;min-height:88px}.building .emoji{font-size:31px}.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.stats{width:100%}.pill{flex:1;min-width:0}.profile{width:100%}.profile input{flex:1}.room{padding:15px}.actions{grid-template-columns:1fr 1fr}}@media(max-width:390px){.building{width:88px}.building .emoji{font-size:28px}.building strong{font-size:11px}.actions{grid-template-columns:1fr}.pill{font-size:13px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+/* v0.4: explorable 2D interiors */
+.explorer{margin:12px 0 10px;padding:10px;border:1px solid #ffffff24;border-radius:15px;background:#17271f}
+.explorer-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.explorer-head b{font-size:13px}.explorer-head small{color:var(--muted);font-size:11px}
+.room-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;width:min(100%,520px);margin:auto;padding:5px;border-radius:10px;background:#0d1912;touch-action:pan-y}
+.room-tile{position:relative;aspect-ratio:1/1;min-width:0;border-radius:5px;background:#9a8058;display:flex;align-items:center;justify-content:center;font-size:clamp(15px,4vw,25px);overflow:hidden;user-select:none}
+.room-tile.floor{background:repeating-linear-gradient(90deg,#9a8058 0 2px,#a98e62 2px 4px)}
+.room-tile.wall{background:linear-gradient(135deg,#455748,#2b3c30);box-shadow:inset 0 0 0 2px #62765c}
+.room-tile.object{background:linear-gradient(#806846,#614c34);box-shadow:inset 0 0 0 2px #b69a69}
+.room-tile .tile-label{position:absolute;bottom:1px;left:1px;right:1px;text-align:center;font-size:8px;line-height:1.1;color:#fff4d8;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+.room-tile .hero{filter:drop-shadow(0 2px 1px #000);z-index:2;animation:heroBob .45s ease-in-out infinite alternate}
+@keyframes heroBob{to{transform:translateY(-2px)}}
+.room-tile.near{outline:2px solid #f3c96d;outline-offset:-2px}.room-tile.npc{background:linear-gradient(145deg,#8c7654,#5d503b);box-shadow:inset 0 0 0 2px #e6c77e}.room-tile.npc span:first-child{filter:drop-shadow(0 2px 2px #000);animation:heroBob .8s ease-in-out infinite alternate}
+.explorer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+.interact-hint{font-size:11px;color:#e8d9ad;min-height:18px}
+.dpad{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,34px);gap:3px}
+.dpad button{padding:0;border-radius:8px;font-size:15px;min-height:30px}
+.dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+.explorer-actions{display:flex;gap:7px;align-items:center}
+.explorer-actions button{padding:8px 11px;font-size:12px}
+.object-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.object-list span{font-size:10px;color:#d7e1d2;background:#263b2c;padding:4px 7px;border-radius:7px}
+.room-extra{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.room-extra summary{cursor:pointer;color:#d5dfd1;font-weight:800;font-size:12px}
+@media(max-width:420px){.explorer{padding:7px}.room-grid{gap:2px}.room-tile{border-radius:3px}.room-tile .tile-label{font-size:7px}.explorer-head{align-items:flex-start}}
+
+
+.rhythm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.rhythm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.rhythm-cell{padding:10px;border-radius:11px;background:#14251c;border:1px solid var(--line);min-width:0}.rhythm-cell small{display:block;color:var(--muted);font-size:10px}.rhythm-cell b{display:block;margin-top:3px;color:var(--gold);font-size:13px;overflow-wrap:anywhere}@media(max-width:520px){.rhythm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rhythm-head button{width:100%}}
+
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="logo">🍞 ХЛЕБО<span>ГРАД</span></div><div class="stats"><div class="pill">🥖 <span id="crumbs">0</span><small>крошек</small></div><div class="pill">⭐ <span id="level">1</span><small>уровень</small></div><div class="pill">🏘️ <span id="districts">1/6</span><small>районов</small></div></div></header>
+<section class="panel"><div class="intro"><div><h1>Тайна последней буханки</h1><p>Город живёт своей жизнью. А где-то под булочной что-то шевелится…</p></div><div class="profile"><input id="nickname" maxlength="16" placeholder="Имя игрока" aria-label="Имя игрока"><button id="saveName">Сохранить</button></div></div>
+<div class="map" id="map"><div class="map-label">🏘️ СТАРЫЙ ГОРОД · ГЛАВА I</div>
+<span class="tree" style="left:7%;top:14%" aria-label="Старое дерево">🌳</span><span class="tree" style="left:25%;top:8%">🌲</span><span class="tree" style="left:79%;top:10%">🌳</span><span class="tree" style="left:89%;top:33%">🌲</span><span class="tree" style="left:8%;top:72%">🌲</span><span class="tree" style="left:82%;top:79%">🌳</span><span class="tree" style="left:29%;top:85%">🌳</span><span class="tree" style="left:66%;top:91%">🌲</span>
+<button class="building" data-place="bakery" style="left:23%;top:39%"><span class="emoji">🥐</span><strong>Пекарня</strong><small>Открыто</small></button>
+<button class="building" data-place="market" style="left:69%;top:29%"><span class="emoji">🏪</span><strong>Рынок</strong><small>Открывается: 250</small></button>
+<button class="building" data-place="library" style="left:75%;top:58%"><span class="emoji">📚</span><strong>Библиотека</strong><small>Открывается: 1 200</small></button>
+<button class="building" data-place="mill" style="left:37%;top:70%"><span class="emoji">🌾</span><strong>Мельница</strong><small>Открывается: 5 000</small></button>
+<button class="building" data-place="station" style="left:49%;top:16%"><span class="emoji">🚂</span><strong>Вокзал</strong><small>Открывается: 20 000</small></button>
+<button class="building" data-place="cellar" style="left:91%;top:84%"><span class="emoji">🕳️</span><strong>???</strong><small>Секрет?</small></button>
+<div class="map-tip">💡 Совет: загляни в пекарню. Подозрительные деревья могут скрывать нечто интересное.</div></div>
+<div class="panel" style="margin-top:12px"><h3 class="section-title">🎒 Запасы города</h3><div class="inventory"><div class="inv-item">🌾 <b id="invWheat">6</b><small>Пшеница</small></div><div class="inv-item">🥣 <b id="invFlour">0</b><small>Мука</small></div><div class="inv-item">🫓 <b id="invDough">0</b><small>Тесто</small></div><div class="inv-item">🍞 <b id="invBread">0</b><small>Хлеб</small></div></div><div class="tiny" style="margin-top:8px">Производственная цепочка: пшеница → мука → тесто → хлеб → продажа.</div></div>
+<div class="panel daily"><div style="min-width:150px"><b>📅 Заказ дня</b><div class="tiny" id="dailyText">Испеки 5 буханок</div></div><div class="bar"><i id="dailyBar"></i></div><strong id="dailyCount">0/5</strong><button id="claimDaily" class="secondary" disabled>Забрать награду</button></div>
+<div class="panel town-rhythm" style="margin-top:12px"><div class="rhythm-head"><div><h3 class="section-title">🕰️ Городской ритм</h3><div class="tiny">Время движется, жители соблюдают распорядок.</div></div><button class="ghost" id="waitHour" type="button">⏳ Подождать час (3 раза в день)</button></div><div class="rhythm-grid"><div class="rhythm-cell"><small>Время</small><b id="worldClock">09:00</b></div><div class="rhythm-cell"><small>Погода</small><b id="worldWeather">☀️ Ясно</b></div><div class="rhythm-cell"><small>Событие</small><b id="worldEvent">Обычный день</b></div><div class="rhythm-cell"><small>Жители</small><b id="townPeople">На местах</b></div></div><p class="tiny" id="rhythmHint" style="margin:9px 0 0">Днём жители работают, ночью город засыпает. Иногда после полуночи у печи появляется незнакомец…</p></div>
+
+<section class="panel online-panel" id="onlinePanel" style="margin-top:12px">
+ <div class="online-head"><div><h3 class="section-title">🌐 Хлебоград Онлайн</h3><div class="tiny" id="onlineStatus">Офлайн-режим · подключи аккаунт, чтобы увидеть других игроков</div></div><span class="badge" id="onlineBadge">НЕ В СЕТИ</span></div>
+ <div class="online-grid">
+  <div class="online-card" id="authCard"><b>👤 Аккаунт игрока</b><label class="tiny" for="onlineUser">Имя игрока</label><input id="onlineUser" maxlength="18" autocomplete="username" placeholder="Например, Булочник42"><label class="tiny" for="onlinePass">Пароль (от 10 символов)</label><input id="onlinePass" type="password" maxlength="72" autocomplete="current-password" placeholder="Пароль"><div class="online-buttons"><button id="registerBtn" type="button">Регистрация</button><button class="ghost" id="loginBtn" type="button">Войти</button></div><div class="tiny" id="authHint">Аккаунт нужен для облачного сохранения, рекордов и общих комнат.</div></div>
+  <div class="online-card hidden" id="accountCard"><b>🥖 <span id="onlinePlayerName">Игрок</span></b><div class="tiny">Аккаунт подключён</div><div class="online-buttons"><button class="secondary" id="cloudSaveBtn" type="button">Сохранить в облако</button><button class="ghost" id="cloudLoadBtn" type="button">Загрузить</button><button class="ghost" id="logoutBtn" type="button">Выйти</button></div><div class="tiny" id="cloudHint">Локальное сохранение продолжает работать независимо.</div></div>
+  <div class="online-card"><b>🏆 Глобальный рейтинг</b><div class="tiny">По общему заработку крошек</div><ol id="leaderboardList" class="leaderboard"><li>Подключись, чтобы загрузить рейтинг.</li></ol><button class="ghost" id="refreshBoardBtn" type="button">Обновить рейтинг</button><button class="secondary" id="submitScoreBtn" type="button" disabled>Опубликовать мой рекорд</button><div class="tiny" id="scoreHint">Рекорд публикуется по твоему запросу.</div></div>
+  <div class="online-card"><b>🏘️ Общая комната</b><div class="tiny">Игроки в одном здании видят друг друга.</div><div id="roomOnlineStatus" class="room-online-status">Войди в аккаунт и открой любое здание.</div><div class="tiny" id="roomOnlinePlayers">Пока никого не видно.</div><div class="tiny">Синхронизируются позиции и присутствие, а игровой прогресс остаётся личным.</div></div>
+ </div>
+ <div class="tiny online-foot">Онлайн-функции заработают после развёртывания Cloudflare Worker и подключения D1. Без сервера одиночная игра продолжит работать.</div>
+</section>
+<style>
+.online-panel{border-color:#d8bd6b55}.online-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.online-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.online-card{min-width:0;background:#14251c;border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:6px}.online-card input{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;background:#203329;color:white}.online-buttons{display:flex;gap:6px;flex-wrap:wrap}.online-buttons button,.online-card>button{font-size:12px;padding:8px 10px}.leaderboard{padding-left:23px;margin:2px 0 4px;max-height:180px;overflow:auto}.leaderboard li{padding:3px 0;font-size:12px}.leaderboard li b{color:var(--gold)}.room-online-status{font-size:12px;color:var(--green);font-weight:800}.online-foot{margin-top:9px}.remote-player{position:absolute;z-index:3;font-size:19px;filter:drop-shadow(0 2px 2px #000);pointer-events:none}.room-tile .remote-name{position:absolute;top:0;left:0;right:0;font-size:7px;text-align:center;color:#fff;text-shadow:0 1px 3px #000;overflow:hidden;white-space:nowrap}.room-tile .remote-icon{position:absolute;bottom:3px;right:3px;font-size:12px;z-index:3}.online-connected{background:#9dc58a;color:#18301e}.online-offline{background:#68746a;color:white}@media(max-width:650px){.online-grid{grid-template-columns:1fr}.online-head{align-items:flex-start}}
+</style>
+
+<div class="toolbar" style="margin-top:11px"><button class="ghost" id="openTasks">📜 Задания</button><button class="ghost" id="openAchievements">🏅 Достижения</button><button class="ghost" id="openSettings">⚙️ Сохранение</button></div></section>
+<div class="layout"><section class="panel"><h3 class="section-title">📜 Ближайшие цели</h3><div class="task"><div style="flex:1"><b>Пекарный бум</b><p>Испеки 10 буханок</p><div class="bar"><i id="questBar"></i></div></div><b id="questCount">0/10</b></div><div class="task"><div><b>Первый капитал</b><p>Накопи 250 крошек одновременно</p></div><b id="capitalState">0/250</b></div><div class="task"><div><b>Тайна под ногами</b><p>Найди спрятанный вход</p></div><b id="secretState">???</b></div><div class="task"><div><b>Работа не ждёт</b><p>Пассивное производство за сессию</p></div><b id="passiveState">0</b></div></section>
+<section class="panel"><h3 class="section-title">📊 Хроника пекаря</h3><div class="statrow"><span>Всего заработано</span><b id="earned">0</b></div><div class="statrow"><span>Испечено буханок</span><b id="baked">0</b></div><div class="statrow"><span>Уровень печи</span><b id="ovenLevel">1</b></div><div class="statrow"><span>Найдено секретов</span><b id="secrets">0</b></div><div class="statrow"><span>Рекорд кошелька</span><b id="record">0</b></div><p class="tiny">Профиль: <b id="player">Гость</b> · <span id="saveStatus">Сохранено</span></p></section></div>
+<div class="footer"><span>ХЛЕБОГРАД · Онлайн-версия 0.7 «Город живого хлеба»</span><span>Автосохранение включено · Онлайн-комнаты и рейтинг при подключении сервера · Версия 0.7</span></div>
+<div class="tiny" style="text-align:center;padding:0 10px 16px">Версия 0.7 · Время суток, погода и ночной гость · Прогресс сохраняется локально</div></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="roomTitle"><div class="room"><div class="room-head"><h2 id="roomTitle">Пекарня</h2><button class="ghost" id="close" aria-label="Закрыть">✕</button></div><div class="room-art" id="roomArt">🥐</div><p class="room-desc" id="roomDesc"></p>
+<div class="explorer" id="explorer">
+ <div class="explorer-head"><b>🧭 Исследование помещения</b><small>WASD / стрелки · E — осмотреть</small></div>
+ <div class="room-grid" id="roomGrid" role="application" aria-label="Двумерная карта помещения"></div>
+ <div class="explorer-bottom"><div class="interact-hint" id="interactHint" aria-live="polite">Подойди к предмету и нажми E. На телефоне используй стрелки.</div>
+  <div class="explorer-actions"><button class="ghost" id="interactBtn" type="button">E · Осмотреть</button>
+   <div class="dpad" aria-label="Управление движением">
+    <button class="ghost up" data-move="0,-1" aria-label="Вверх">▲</button><button class="ghost left" data-move="-1,0" aria-label="Влево">◀</button><button class="ghost down" data-move="0,1" aria-label="Вниз">▼</button><button class="ghost right" data-move="1,0" aria-label="Вправо">▶</button>
+   </div>
+  </div>
+ </div>
+ <div class="object-list"><span>🧑‍🌾 Ты — золотой человечек</span><span>🟨 Подсветка — объект рядом</span><span>🧱 Стены непроходимы</span></div>
+</div><div class="room-metrics" id="roomMetrics"></div>
+<details class="room-extra"><summary>Быстрые действия (если не хочется идти к объекту)</summary><div class="actions" id="roomActions" style="margin-top:9px"></div></details>
+<div class="room-note" id="roomNote"></div></div></div>
+<div class="modal" id="infoModal" role="dialog" aria-modal="true"><div class="room"><div class="room-head"><h2 id="infoTitle">Информация</h2><button class="ghost" id="infoClose">✕</button></div><div id="infoContent"></div></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{'use strict';
+const KEY='hlebograd_save_v2',OLD='hlebograd_save_v1',DAY=86400000;
+const $=id=>document.getElementById(id);
+const prices={market:250,library:1200,mill:5000,station:20000};
+const base={version:6,name:'Гость',crumbs:'0',earned:'0',baked:0,secrets:0,record:'0',unlocked:['bakery'],quest:0,secretFound:false,secretFlags:[],treasure:false,oven:1,mill:0,marketDeals:0,libraryStudy:0,lastSeen:Date.now(),lastDaily:'',dailyDone:0,dailyProgress:0,dailyClaimed:false,wheat:6,flour:0,dough:0,bread:0,achievements:[],totalSessions:0,roomSecrets:[],roomsVisited:[],npcQuests:{baker:0,merchant:0,librarian:0},npcTrust:{},libraryQuestStart:0,worldMinutes:540,nightBakerTradeDay:-1,waitCountDay:-1,waitCount:0};
+let s,toastTimer,activePlace=null,dirty=false;
+const places={
+ bakery:{name:'Старая пекарня',art:'🥖',desc:'Тёплый запах корочки, скрип половиц и печь, которая никогда не остывает.',note:'Печь производит крошки автоматически. Улучшения увеличивают скорость и прибыль ручной выпечки.',actions:[['🪨 Смолоть 3 пшеницы','grind'],['🥣 Замесить тесто','knead'],['🔥 Испечь из теста','bakeBatch'],['🥖 Быстрая выпечка','bake'],['🔥 Улучшить печь','oven'],['📦 Забрать выпечку','collect']]},
+ market:{name:'Городской рынок',art:'🏪',desc:'Шумная площадь, где каждый знает цену хорошему хлебу. Торговцы любят выгодные сделки, но не раздают деньги просто так.',note:'Заказы рынка обновляются ежедневно. Торговля требует готовой продукции или стартового капитала.',actions:[['🌾 Купить 10 пшеницы','buyWheat'],['🍞 Продать 1 хлеб','sellBread'],['📦 Выполнить заказ','order'],['🤝 Торговаться','trade']]},
+ library:{name:'Забытая библиотека',art:'📚',desc:'В пыльных книгах записана история города. На полях одного тома кто-то нарисовал батон с короной.',note:'Исследования стоят денег, но открывают постоянные бонусы и подсказки.',actions:[['📖 Изучить старую книгу','study'],['🗝️ Проверить странный том','book']]},
+ mill:{name:'Старая мельница',art:'🌾',desc:'Колесо мельницы давно остановилось. Под слоем пыли видны свежие следы.',note:'Запущенная мельница даёт муку, которая усиливает пассивный доход пекарни.',actions:[['⚙️ Отремонтировать мельницу','mill'],['🪨 Смолоть 3 пшеницы','grind'],['🕯️ Осмотреть подвал','basement']]},
+ station:{name:'Заброшенный вокзал',art:'🚂',desc:'Поезда сюда давно не ходят. Но на табло светится надпись: «Следующая остановка — ХЛЕБ».',note:'Экспедиции требуют подготовки. Чем дальше город развивается, тем ценнее находки.',actions:[['🧳 Отправить экспедицию','platform'],['📋 Прочитать расписание','schedule']]},
+ cellar:{name:'Подземная кладовая',art:'🕯️',desc:'За стеной оказалась древняя кладовая. На полке лежит буханка, которой, кажется, тысяча лет.',note:'Ты нашёл место, которого нет ни на одной городской карте.',actions:[['✨ Забрать золотую крошку','treasure']]}
+};
+
+// Room exploration: 9x7 tile maps. # = wall, . = walkable floor.
+const roomConfigs={
+ bakery:{spawn:[4,5],walls:[[2,2],[3,2],[5,2],[6,2]],objects:[
+  {x:2,y:4,icon:'🔥',name:'Печь',act:'bake'},{x:6,y:4,icon:'🌾',name:'Мешки',act:'grind'},
+  {x:4,y:2,icon:'🥣',name:'Стол',act:'knead'},{x:7,y:1,icon:'🪜',name:'Чердак',secret:'bakeryloft'},
+  {x:1,y:4,icon:'👩‍🍳',name:'Анфиса · пекарь',npc:'baker'},
+  {x:7,y:5,icon:'🌘',name:'Ночной булочник',npc:'nightBaker',nightOnly:true}]},
+ market:{spawn:[4,5],walls:[[1,2],[2,2],[6,2],[7,2]],objects:[
+  {x:2,y:4,icon:'🍞',name:'Прилавок',act:'sellBread'},{x:6,y:4,icon:'📦',name:'Заказы',act:'order'},
+  {x:4,y:2,icon:'🤝',name:'Торговец',act:'trade'},{x:7,y:1,icon:'🌾',name:'Мешок',act:'buyWheat'},
+  {x:1,y:4,icon:'🧔',name:'Тихон · торговец',npc:'merchant'}]},
+ library:{spawn:[4,5],walls:[[1,1],[2,1],[6,1],[7,1],[1,2],[7,2]],objects:[
+  {x:2,y:4,icon:'📖',name:'Книги',act:'study'},{x:6,y:4,icon:'📕',name:'Старый том',act:'book'},
+  {x:4,y:2,icon:'🕯️',name:'Стол',act:'study'},{x:7,y:3,icon:'🧱',name:'Стена',secret:'librarywall'},
+  {x:1,y:4,icon:'👵',name:'Агата · библиотекарь',npc:'librarian'}]},
+ mill:{spawn:[4,5],walls:[[1,1],[7,1],[1,2],[7,2]],objects:[
+  {x:2,y:4,icon:'⚙️',name:'Механизм',act:'mill'},{x:6,y:4,icon:'🌾',name:'Зерно',act:'grind'},
+  {x:4,y:2,icon:'🪨',name:'Жернова',act:'grind'},{x:7,y:3,icon:'🕳️',name:'Трещина',secret:'millcave'}]},
+ station:{spawn:[4,5],walls:[[1,2],[2,2],[6,2],[7,2]],objects:[
+  {x:2,y:4,icon:'📋',name:'Расписание',act:'schedule'},{x:6,y:4,icon:'🚂',name:'Платформа',act:'platform'},
+  {x:4,y:2,icon:'🧳',name:'Багаж',act:'platform'}]},
+ cellar:{spawn:[4,5],walls:[[1,1],[7,1],[1,2],[7,2]],objects:[
+  {x:4,y:2,icon:'🍞',name:'Золотая буханка',act:'treasure'},{x:2,y:4,icon:'🕯️',name:'Свеча',act:'schedule'}]}
+};
+let roomPos={x:4,y:5},moveStamp=0,interactBufferUntil=0,roomFirstVisit=false;
+let onlineUser=null,onlineSocket=null,onlinePeers=[],onlineReconnect=null;
+const API='/api';
+const ROOM_W=9,ROOM_H=7;
+function roomObjectVisible(o){if(!o.nightOnly)return true;const m=worldMinuteOfDay();return m>=0&&m<240}
+function roomObjectAt(x,y){return (roomConfigs[activePlace]?.objects||[]).find(o=>o.x===x&&o.y===y&&roomObjectVisible(o))}
+function roomWallAt(x,y){if(x<0||y<0||x>=ROOM_W||y>=ROOM_H)return true;return (roomConfigs[activePlace]?.walls||[]).some(([wx,wy])=>wx===x&&wy===y)}
+function nearRoomObject(){const objs=roomConfigs[activePlace]?.objects||[];return objs.find(o=>roomObjectVisible(o)&&Math.abs(o.x-roomPos.x)+Math.abs(o.y-roomPos.y)<=1)}
+function worldMinuteOfDay(){return ((Math.floor(Number(s?.worldMinutes??540))%1440)+1440)%1440}
+function worldDay(){return Math.floor(Math.max(0,Number(s?.worldMinutes??540))/1440)}
+function clockText(){const m=worldMinuteOfDay();return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function weatherForDay(day=worldDay()){return ['☀️ Ясно','🌧️ Дождь','🌫️ Туман','❄️ Снег'][day%4]}
+function eventForDay(day=worldDay()){return ['Обычный день','🎪 Ярмарка','⚙️ День мельника','🥖 Праздник корочки'][day%4]}
+function isDaytime(){const m=worldMinuteOfDay();return m>=420&&m<1260}
+function npcOpen(id){const m=worldMinuteOfDay();if(id==='nightBaker')return m<240;return m>=420&&m<1260}
+function updateWorldUI(){if(!$('worldClock'))return;const weather=weatherForDay(),event=eventForDay(),day=isDaytime();$('worldClock').textContent=clockText();$('worldWeather').textContent=weather;$('worldEvent').textContent=event;$('townPeople').textContent=day?'☀️ На местах':'🌙 Спят';$('rhythmHint').textContent=day?'Анфиса, Тихон и Агата принимают посетителей с 07:00 до 21:00. Ночной булочник появляется с полуночи до 04:00.':'Город затих. Обычные жители отдыхают, но у старой печи после полуночи можно встретить кое-кого необычного.'}
+function waitHour(){const d=worldDay();if(Number(s.waitCountDay)!==d){s.waitCountDay=d;s.waitCount=0}if(s.waitCount>=3){toast('Можно ускорить время только 3 раза за игровой день.');return}s.worldMinutes=(Number(s.worldMinutes)||0)+60;s.waitCount++;mark();updateWorldUI();if(activePlace)renderExplorer();persist();toast('Прошёл один игровой час. Сейчас '+clockText()+' · ускорений осталось: '+(3-s.waitCount))}
+function renderExplorer(){
+ if(!activePlace)return;
+ const cfg=roomConfigs[activePlace];if(!cfg)return;
+ const grid=$('roomGrid');grid.innerHTML='';
+ for(let y=0;y<ROOM_H;y++)for(let x=0;x<ROOM_W;x++){
+  const tile=document.createElement('div');tile.className='room-tile '+(roomWallAt(x,y)?'wall':'floor');
+  const obj=roomObjectAt(x,y);
+  if(obj){tile.classList.add('object');if(obj.npc)tile.classList.add('npc');const ico=document.createElement('span');ico.textContent=obj.icon;tile.append(ico);const label=document.createElement('span');label.className='tile-label';label.textContent=obj.name;tile.append(label)}
+  if(roomPos.x===x&&roomPos.y===y){tile.innerHTML='';const hero=document.createElement('span');hero.className='hero';hero.textContent='🧑‍🌾';tile.append(hero);tile.setAttribute('aria-label','Твоя позиция')}
+  const visitors=onlinePeers.filter(p=>p.place===activePlace&&p.x===x&&p.y===y&&p.username!==onlineUser);
+  if(visitors.length){const remote=document.createElement('span');remote.className='remote-icon';remote.textContent='🧑';tile.append(remote);const nm=document.createElement('span');nm.className='remote-name';nm.textContent=visitors[0].username;tile.append(nm)}
+  const near=nearRoomObject();if(near&&near===obj)tile.classList.add('near');
+  grid.append(tile);
+ }
+ const near=nearRoomObject();
+ $('interactHint').textContent=near?('Рядом: '+near.name+' · нажми E'):'Подойди к предмету и нажми E.';
+ $('interactBtn').disabled=!near;
+}
+function moveRoom(dx,dy){
+ if(!activePlace)return;const now=performance.now();if(now-moveStamp<95)return;moveStamp=now;
+ const nx=roomPos.x+dx,ny=roomPos.y+dy,obj=roomObjectAt(nx,ny);
+ if(!roomWallAt(nx,ny)&&!obj){roomPos={x:nx,y:ny};renderExplorer();sendOnlinePosition();if(Date.now()<interactBufferUntil)interactRoom()}
+}
+function interactRoom(){
+ if(!activePlace)return;const obj=nearRoomObject();
+ if(!obj){toast('Здесь пока нечего осматривать.');return}
+ if(obj.npc){talkNPC(obj.npc);return}
+ if(obj.secret){
+  if(obj.secret==='librarywall'&&s.libraryStudy<1){toast('За книгами спрятана подсказка. Сначала изучи хотя бы одну книгу.');return}
+  if(obj.secret==='bakeryloft'&&s.oven<3){toast('Лестница пока не выдержит. Улучши печь до 3-го уровня — чердак откроется.');return}
+  if(obj.secret==='millcave'&&s.mill<1){toast('Сначала запусти мельницу. Вибрация раскроет трещину.');return}
+  if(s.roomSecrets.includes(obj.secret)){toast('Ты уже исследовал это место.');return}
+  s.roomSecrets.push(obj.secret);
+  const rewards={librarywall:1200,bakeryloft:650,millcave:1800};
+  const names={librarywall:'тайная ниша за книжным шкафом',bakeryloft:'чердачная кладовая',millcave:'старая полость под мельницей'};
+  gain(BigInt(rewards[obj.secret]),names[obj.secret]);s.secrets=s.secretFlags.length+s.roomSecrets.length;
+  s.secretFound=true;if(!s.secretFlags.includes('legacy'))s.secretFlags.push('legacy');
+  toast('🔎 Найдено секретное место: '+names[obj.secret]+'!');checkAchievements();persist();renderExplorer();return;
+ }
+ if(obj.act){action(obj.act);renderExplorer()}
+}
+
+function talkNPC(id){
+ const q=s.npcQuests,trust=s.npcTrust;
+ if(!npcOpen(id)){info('🌙 Город отдыхает',`<div class=\"notice\">${id==='nightBaker'?'Ночной булочник появляется только с 00:00 до 04:00.':'Этот житель уже закончил дела на сегодня. Возвращайся с 07:00 до 21:00.'}</div><p class=\"tiny\">Сейчас в Хлебограде ${clockText()}.</p>`);return}
+ if(id==='nightBaker'){const d=worldDay();const traded=Number(s.nightBakerTradeDay)===d;info('🌘 Ночной булочник',`<div class=\"notice\">«Не спрашивай, откуда я знаю рецепт. Дай одну буханку — и я оставлю тебе лунную крошку. Только один раз за ночь».</div><p class=\"tiny\">${traded?'Сегодняшний обмен уже состоялся.':'Обмен: 1 хлеб → особая награда. Осталось хлеба: '+s.bread}</p><div class=\"actions\" id=\"nightTradeArea\"></div>`);const area=$('nightTradeArea');const b=document.createElement('button');b.textContent=traded?'Уже обменяно':'Обменять хлеб';b.disabled=traded||s.bread<1;b.onclick=()=>{if(s.bread<1||Number(s.nightBakerTradeDay)===worldDay())return;s.bread--;s.nightBakerTradeDay=worldDay();s.nightTrades=(Number(s.nightTrades)||0)+1;gain(income(777,11500),'лунная крошка');persist();$('infoModal').classList.remove('show');render();toast('Ночной булочник растворился в тумане…')};area.append(b);const bye=document.createElement('button');bye.className='ghost';bye.textContent='Попрощаться';bye.onclick=()=>$('infoModal').classList.remove('show');area.append(bye);return}
+ const people={baker:{name:'Анфиса',role:'Пекарь',icon:'👩‍🍳'},merchant:{name:'Тихон',role:'Торговец',icon:'🧔'},librarian:{name:'Агата',role:'Библиотекарь',icon:'👵'}};
+ const person=people[id];if(!person)return;
+ const title=person.icon+' '+person.name+' · '+person.role;
+ let body='',buttonText='',available=true,complete=false;
+ if(id==='baker'){
+  if(q.baker===0){body='«Ох, посетителей стало больше, а помощников всё нет. Испеки для меня три буханки — хочу проверить, не разучились ли в городе печь настоящий хлеб. Сможешь?»';buttonText='Взяться за поручение';}
+  else if(q.baker===1){complete=s.bread>=3;body=complete?'«Вот это запах! Три буханки — именно то, что нужно. Давай сюда, я приготовила для тебя кое-что полезное».':'«Я всё ещё жду три буханки. Их можно испечь в этой пекарне, а потом вернуться ко мне. Сейчас у тебя: '+s.bread+'/3».';buttonText='Передать 3 буханки';available=complete;}
+  else {body='«С тех пор как ты помогаешь пекарне, печь будто стала работать веселее. Заглядывай — у меня ещё будут для тебя истории».';buttonText='Поболтать';}
+ } else if(id==='merchant'){
+  if(q.baker<2){body='«Хороший хлеб сам себя не продаст. Но сначала помоги Анфисе в пекарне — тогда поговорим о настоящей торговле».';available=false;}
+  else if(q.merchant===0){body='«Анфиса сказала, на тебя можно положиться. Принеси мне три мешочка муки — я обменяю их на приличную сумму. И не пытайся подсунуть отруби!»';buttonText='Принять заказ на муку';}
+  else if(q.merchant===1){complete=s.flour>=3;body=complete?'«Три мешочка, и ни грамма лишнего! Вот это деловой подход».':'«Мне всё ещё нужны три мешочка муки. Сейчас на складе: '+s.flour+'/3».';buttonText='Передать 3 муки';available=complete;}
+  else {body='«У нас с тобой уже деловые отношения. Если найдёшь редкий рецепт, приноси — возможно, договоримся».';buttonText='Поблагодарить';}
+ } else {
+  if(q.merchant<2){body='«В старых книгах есть упоминание о Последней буханке. Но сначала наведи порядок в делах на рынке. История любит подготовленных читателей».';available=false;}
+  else if(q.librarian===0){body='«Ты уже помог городу. Теперь помоги мне разобраться в записях: изучи две книги в библиотеке. Между строк спрятана подсказка о старом подземном ходе».';buttonText='Начать исследование';}
+  else if(q.librarian===1){complete=s.libraryStudy>=s.libraryQuestStart+2;body=complete?'«Ты нашёл нужные записи! Посмотри на поля страницы: символ трёх колосьев указывает на старую мельницу».':'«Продолжай читать. Нужно изучить ещё '+Math.max(0,s.libraryQuestStart+2-s.libraryStudy)+' книги».';buttonText='Показать найденные записи';available=complete;}
+  else {body='«Три колоса… Запомни этот знак. Он встречается там, где город прячет свои старые секреты».';buttonText='Обсудить тайну';}
+ }
+ info(title,`<div class="notice">${body}</div><p class="tiny">Доверие: ${Number(trust[id]||0)} · Поручение: ${q[id]===2?'выполнено':q[id]===1?'в процессе':'не начато'}</p><div id="npcActionArea" class="actions" style="margin-top:10px"></div>`);
+ const area=$('npcActionArea');
+ if(buttonText){const b=document.createElement('button');b.textContent=buttonText;b.disabled=!available;b.onclick=()=>{
+   if(id==='baker'&&q.baker===0){q.baker=1;trust.baker=(trust.baker||0)+1;toast('Анфиса выдала поручение: 3 буханки.');}
+   else if(id==='baker'&&q.baker===1&&s.bread>=3){s.bread-=3;q.baker=2;trust.baker=(trust.baker||0)+2;gain(income(500),'награда Анфисы');toast('Анфиса благодарит тебя!');}
+   else if(id==='merchant'&&q.merchant===0&&q.baker===2){q.merchant=1;trust.merchant=(trust.merchant||0)+1;toast('Тихон ждёт 3 мешочка муки.');}
+   else if(id==='merchant'&&q.merchant===1&&s.flour>=3){s.flour-=3;q.merchant=2;trust.merchant=(trust.merchant||0)+2;gain(income(900),'награда Тихона');toast('Сделка с Тихоном завершена!');}
+   else if(id==='librarian'&&q.librarian===0&&q.merchant===2){q.librarian=1;s.libraryQuestStart=s.libraryStudy;trust.librarian=(trust.librarian||0)+1;toast('Агата поручила изучить две книги.');}
+   else if(id==='librarian'&&q.librarian===1&&s.libraryStudy>=s.libraryQuestStart+2){q.librarian=2;trust.librarian=(trust.librarian||0)+2;gain(income(1500),'награда Агаты');toast('В архивах найден знак трёх колосьев!');}
+   else {trust[id]=(trust[id]||0)+1;toast(person.name+' благодарит за разговор.');}
+   persist();$('infoModal').classList.remove('show');render();
+  };area.append(b);}
+ const bye=document.createElement('button');bye.className='ghost';bye.textContent='Попрощаться';bye.onclick=()=>$('infoModal').classList.remove('show');area.append(bye);
+}
+function parseSave(raw){try{const x=JSON.parse(raw);if(!x||typeof x!=='object')return null;return x}catch{return null}}
+function normalise(x){const n={...base,...x};for(const k of ['crumbs','earned','record']){try{n[k]=BigInt(String(n[k]??'0'))<0n?'0':String(BigInt(String(n[k]??'0')))}catch{n[k]='0'}}n.version=6;const wm=Number(n.worldMinutes??540);n.worldMinutes=Number.isFinite(wm)?Math.max(0,Math.min(1e12,Math.floor(wm))):540;const wd=Number(n.waitCountDay??-1);n.waitCountDay=Number.isFinite(wd)?Math.floor(wd):-1;n.waitCount=Math.max(0,Math.min(3,Math.floor(Number(n.waitCount)||0)));  n.nightBakerTradeDay=Number.isFinite(Number(n.nightBakerTradeDay))?Math.floor(Number(n.nightBakerTradeDay)):-1;n.nightTrades=Math.max(0,Math.min(1e9,Math.floor(Number(n.nightTrades)||0))); n.name=String(n.name||'Гость').replace(/[<>]/g,'').slice(0,16)||'Гость';n.unlocked=Array.isArray(n.unlocked)?[...new Set(n.unlocked.filter(v=>['bakery','market','library','mill','station'].includes(v)))]:['bakery'];if(!n.unlocked.includes('bakery'))n.unlocked.unshift('bakery');for(const k of ['baked','secrets','quest','oven','mill','marketDeals','libraryStudy','dailyDone','dailyProgress','wheat','flour','dough','bread','totalSessions'])n[k]=Math.max(0,Math.min(1000000000,Math.floor(Number(n[k])||0)));n.achievements=Array.isArray(n.achievements)?n.achievements.filter(v=>Number.isInteger(v)&&v>=0&&v<30):[];n.secretFlags=Array.isArray(n.secretFlags)?[...new Set(n.secretFlags.filter(v=>['tree','book','basement','station','legacy'].includes(v)))]:[];if(n.secretFound&&!n.secretFlags.length)n.secretFlags.push('legacy');n.secretFound=n.secretFlags.length>0;n.dailyClaimed=!!n.dailyClaimed;n.treasure=!!n.treasure;
+n.roomSecrets=Array.isArray(n.roomSecrets)?[...new Set(n.roomSecrets.filter(v=>['librarywall','bakeryloft','millcave'].includes(v)))]:[];
+n.roomsVisited=Array.isArray(n.roomsVisited)?[...new Set(n.roomsVisited.filter(v=>['bakery','market','library','mill','station','cellar'].includes(v)))]:[];
+n.npcQuests=n.npcQuests&&typeof n.npcQuests==='object'?{baker:0,merchant:0,librarian:0,...n.npcQuests}: {baker:0,merchant:0,librarian:0};for(const k of ['baker','merchant','librarian'])n.npcQuests[k]=Math.max(0,Math.min(2,Math.floor(Number(n.npcQuests[k])||0)));
+n.npcTrust=n.npcTrust&&typeof n.npcTrust==='object'?n.npcTrust:{};n.libraryQuestStart=Math.max(0,Math.floor(Number(n.libraryQuestStart)||0));
+return n}
+function load(){try{let x=parseSave(localStorage.getItem(KEY));if(!x){const old=parseSave(localStorage.getItem(OLD));if(old){x={...old,version:2,oven:Math.max(1,Number(old.upgrade||0)+1),mill:0};say('Старое сохранение перенесено в новую версию.')}}return normalise(x||base)}catch{return normalise(base)}}
+function persist(){try{s.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(s));dirty=false;$('saveStatus').textContent='Сохранено'}catch(e){$('saveStatus').textContent='Ошибка сохранения';say('Не удалось сохранить игру. Освободи место в браузере.')}render()}
+function mark(){dirty=true;$('saveStatus').textContent='Есть изменения'}
+function B(x){return BigInt(String(x))}
+function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addSecret(id,reward,label){if(s.secretFlags.includes(id)){toast('Здесь больше ничего нет.');return false}s.secretFlags.push(id);s.secretFound=true;s.secrets=s.secretFlags.length+(s.roomSecrets?.length||0);gain(BigInt(reward),'секрет: '+label);mark();return true}
+function compact(n){n=B(n);if(n<1000000n)return n.toLocaleString('ru-RU');const str=n.toString(),units=['','тыс.','млн','млрд','трлн','квадрлн','квинтлн','секстлн'];const group=Math.floor((str.length-1)/3),lead=str.slice(0,str.length-group*3);return group<units.length?lead+' '+units[group]:str.slice(0,3)+'e'+(str.length-1)}
+function level(){return 1+Math.floor(Math.max(0,B(s.earned).toString().length-1)/3)}
+function scaled(baseNum,rateBp,exp){let v=B(baseNum),a=B(rateBp),d=10000n;for(let i=0;i<Math.min(1500,exp);i++)v=v*a/d;return v<1n?1n:v}
+function cost(baseNum,extra=0){return scaled(baseNum,11600,Math.max(0,level()-1)+extra)}
+function income(baseNum,rate=11200){return scaled(baseNum,rate,Math.max(0,level()-1))}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('on'),2200)}
+function gain(n,why){n=B(n);if(n<=0n)return;s.crumbs=(B(s.crumbs)+n).toString();s.earned=(B(s.earned)+n).toString();s.record=(B(s.record)>B(s.crumbs)?s.record:s.crumbs);mark();toast('+'+compact(n)+' крошек · '+why);checkAchievements()}
+function spend(n){n=B(n);if(B(s.crumbs)<n){toast('Не хватает крошек: '+compact(n));return false}s.crumbs=(B(s.crumbs)-n).toString();mark();return true}
+function unlocks(){for(const [id,p] of Object.entries(prices)){if(B(s.crumbs)>=B(p)&&!s.unlocked.includes(id)){s.unlocked.push(id);toast('Новый район открыт: '+places[id].name+'!');mark()}}}
+function passiveRate(){let rate=B(1+Math.max(0,s.oven-1)*2+s.mill*5),bp=10000;const w=weatherForDay();if(w.startsWith('🌧️'))bp+=s.mill>0?1500:-500;else if(w.startsWith('❄️'))bp+=s.oven>=3?1200:-700;else if(w.startsWith('🌫️'))bp+=300;return rate*BigInt(bp)/10000n||1n}
+function tick(){const now=Date.now(),elapsed=Math.max(0,Math.min(now-(s.lastSeen||now),4*60*60*1000));if(elapsed>1000){const earned=passiveRate()*BigInt(Math.floor(elapsed/1000));s.crumbs=(B(s.crumbs)+earned).toString();s.earned=(B(s.earned)+earned).toString();s.record=(B(s.record)>B(s.crumbs)?s.record:s.crumbs);$('passiveState').textContent='+'+compact(earned);if(elapsed>60000)toast('Пока тебя не было, город заработал '+compact(earned)+' крошек!')}s.lastSeen=now;s.totalSessions++;persist()}
+function metrics(){return [['Пассивный доход',compact(passiveRate())+'/сек'],['Печь',s.oven+' ур.'],['Мельница',s.mill+' ур.']]}
+function render(){unlocks();updateWorldUI();$('crumbs').textContent=compact(s.crumbs);$('level').textContent=compact(level());$('districts').textContent=s.unlocked.length+'/6';$('earned').textContent=compact(s.earned);$('baked').textContent=compact(s.baked);$('ovenLevel').textContent=s.oven;$('secrets').textContent=s.secrets;$('record').textContent=compact(s.record);$('player').textContent=s.name;$('nickname').value=s.name==='Гость'?'':s.name;$('questCount').textContent=Math.min(s.quest,10)+'/10';$('questBar').style.width=Math.min(100,s.quest*10)+'%';$('capitalState').textContent=compact(B(s.crumbs)>250n?250n:s.crumbs)+'/250';$('secretState').textContent=s.secretFound?'Найдено!':'???';$('invWheat').textContent=s.wheat;$('invFlour').textContent=s.flour;$('invDough').textContent=s.dough;$('invBread').textContent=s.bread;$('dailyCount').textContent=Math.min(5,s.dailyProgress)+'/5';$('dailyBar').style.width=Math.min(100,s.dailyProgress*20)+'%';$('claimDaily').disabled=s.dailyProgress<5||s.dailyClaimed;$('claimDaily').textContent=s.dailyClaimed?'Получено':'Забрать награду';document.querySelectorAll('.building').forEach(b=>{const id=b.dataset.place,ok=id==='cellar'?s.secretFound:s.unlocked.includes(id);b.disabled=!ok;b.classList.toggle('locked',!ok&&id!=='cellar');b.classList.toggle('secret',id==='cellar'&&ok);const sm=b.querySelector('small');if(id==='cellar')sm.textContent=ok?'Открыто!':'Секрет?';else sm.textContent=ok?'Открыто':('Нужно: '+compact(prices[id]));});if(activePlace)refreshRoom()}
+function open(id){if(id==='cellar'&&!s.secretFound){toast('Вход где-то рядом… Ищи подсказки в городе.');return}if(!s.unlocked.includes(id)&&id!=='cellar'){toast('Этот район пока закрыт');return}activePlace=id;const spawn=roomConfigs[id]?.spawn||[4,5];roomPos={x:spawn[0],y:spawn[1]};refreshRoom();$('modal').classList.add('show');connectOnlineRoom(id)}
+function refreshRoom(){if(!activePlace)return;const p=places[activePlace];$('roomTitle').textContent=p.name;$('roomArt').textContent=p.art;$('roomDesc').textContent=p.desc;$('roomNote').textContent=p.note;
+ if(!s.roomsVisited.includes(activePlace)){s.roomsVisited.push(activePlace);mark()}
+ renderExplorer();
+ const m=$('roomMetrics');m.innerHTML='';metrics().forEach(([k,v])=>{const d=document.createElement('div');d.className='metric';const b=document.createElement('b'),sm=document.createElement('small');b.textContent=v;sm.textContent=k;d.append(b,sm);m.append(d)});
+ const a=$('roomActions');a.innerHTML='';p.actions.forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>action(act);a.append(b)})}
+function renderExplorerIfRoom(){if(activePlace)renderExplorer()}
+function close(){activePlace=null;disconnectOnlineRoom();$('modal').classList.remove('show')}
+function awardQuest(){if(s.quest>=10){gain(income(100),'задание «Пекарный бум»');toast('Задание выполнено!')}}
+function action(a){let c,n;switch(a){case'buyWheat':c=cost(45);if(!spend(c))return;s.wheat+=10;toast('На склад доставлено 10 пшеницы.');break;
+case'grind':if(s.wheat<3){toast('Нужно минимум 3 пшеницы.');return}s.wheat-=3;const flourGain=2+Math.min(3,s.mill)+(eventForDay().includes('День мельника')?1:0);s.flour+=flourGain;toast('Получено '+flourGain+' муки.');break;
+case'knead':if(s.flour<2){toast('Для замеса нужно 2 муки.');return}s.flour-=2;s.dough++;toast('Тесто готово. Пора к печи!');break;
+case'bakeBatch':if(s.dough<1){toast('Сначала замеси тесто.');return}s.dough--;s.bread++;s.baked++;s.quest=Math.min(10,s.quest+1);s.dailyProgress=Math.min(5,s.dailyProgress+1);toast('Буханка готова! Хлеб можно продать на рынке.');if(s.quest===10)awardQuest();checkAchievements();break;
+case'sellBread':if(s.bread<1){toast('На складе нет готового хлеба.');return}s.bread--;gain(income(110+s.oven*18,11400),'продажа свежего хлеба');break;
+case'claimDaily':if(s.dailyProgress<5||s.dailyClaimed){toast('Заказ дня пока не выполнен.');return}s.dailyClaimed=true;gain(income(350,11200),'награда за заказ дня');toast('Заказ дня выполнен!');break;
+case'bake':c=cost(5+s.oven*2);if(!spend(c))return;s.baked++;s.quest=Math.min(10,s.quest+1);s.dailyProgress=Math.min(5,s.dailyProgress+1);n=income(13+s.oven*4,11200);if(eventForDay().includes('Праздник корочки'))n=n*120n/100n;gain(n,'свежая выпечка');if(s.quest===10)awardQuest();break;
+case'oven':c=cost(80,Math.max(0,s.oven-1)*2);if(!spend(c))return;s.oven++;toast('Печь улучшена до '+s.oven+' уровня!');break;
+case'collect':n=passiveRate()*5n;gain(n,'пять секунд работы печи');break;
+case'order':if(s.marketDeals>=3){toast('Сегодня все заказы рынка выполнены. Возвращайся завтра!');return}c=cost(35);if(!spend(c))return;s.marketDeals++;n=income(95+s.baked*2,11300);gain(n,'заказ рынка');break;
+case'trade':c=cost(20);if(!spend(c))return;n=income(35+Math.floor(Math.random()*35),10800);if(eventForDay().includes('Ярмарка'))n=n*150n/100n;gain(n,'удачная сделка');break;
+case'study':c=cost(70,Math.max(0,s.libraryStudy)*2);if(!spend(c))return;s.libraryStudy++;gain(income(100,11200),'архивные знания');toast('Знание открывает новые возможности!');break;
+case'book':if(addSecret('book',333,'хлебный шифр'))toast('За книгой обнаружен рычаг. Где-то открылась потайная дверь!');break;
+case'mill':c=cost(300,Math.max(0,s.mill)*3);if(!spend(c))return;s.mill++;gain(income(180),'запуск мельницы');break;
+case'basement':addSecret('basement',500,'тайник мельника');break;
+case'platform':c=cost(120);if(!spend(c))return;n=income(250,11300);gain(n,'находки экспедиции');if(Math.random()<.12&&addSecret('station',900,'тайник на старом вокзале'))toast('В стене обнаружен тайник!');break;
+case'schedule':toast('На табло появилась новая строка: «Хлеб помнит всё».');if(!s.scheduleRead){s.scheduleRead=true;gain(180n,'старый билет');}else toast('Расписание не изменилось.');break;
+case'treasure':if(s.treasure){toast('Золотая буханка уже забрана.');return}s.treasure=true;gain(2500n,'ЗОЛОТАЯ КРОШКА');break;
+}persist()}
+function info(title,html){$('infoTitle').textContent=title;$('infoContent').innerHTML=html;$('infoModal').classList.add('show')}
+function tasks(){info('📜 Городские задания',`<div class="task"><div><b>Пекарный бум</b><p>Испеки 10 буханок. Награда: ${compact(income(100))} крошек.</p></div><b>${Math.min(10,s.quest)}/10</b></div><div class="task"><div><b>Первый капитал</b><p>Одновременно держи 250 крошек.</p></div><b>${B(s.crumbs)>=250n?'✓':'…'}</b></div><div class="task"><div><b>Тайна под ногами</b><p>Найди потайную дверь.</p></div><b>${s.secretFound?'✓':'…'}</b></div><div class="notice">Заказы рынка обновляются раз в сутки. Выполняй их, чтобы получать стабильный доход.</div>`)}
+const achievements=[['🥐','Первая корочка','Испеки первую буханку',()=>s.baked>=1],['💰','Капиталист','Накопи 1 000 крошек за всё время',()=>B(s.earned)>=1000n],['🌾','Мельник','Запусти мельницу',()=>s.mill>0],['📚','Книжный червь','Изучи три книги',()=>s.libraryStudy>=3],['🕳️','Любопытный','Найди секретную комнату',()=>s.secretFound],['🏘️','Градостроитель','Открой пять районов',()=>s.unlocked.length>=5],['🔥','Жаркая пора','Улучши печь пять раз',()=>s.oven>=5],['🧭','Любитель прогулок','Посети пять помещений',()=>s.roomsVisited.length>=5],['🧱','Стена с секретом','Найди тайник в библиотеке',()=>s.roomSecrets.includes('librarywall')],['🤝','Доброе знакомство','Заверши поручение Анфисы',()=>s.npcQuests.baker>=2],['🪙','Честная сделка','Заверши поручение Тихона',()=>s.npcQuests.merchant>=2],['📜','Следопыт истории','Заверши исследование Агаты',()=>s.npcQuests.librarian>=2],['🌘','Сделка после полуночи','Совершить обмен с ночным булочником',()=>Number(s.nightTrades||0)>=1]];
+function checkAchievements(){let got=[];achievements.forEach(([ico,name,desc,fn],i)=>{if(fn()&&!s.achievements.includes(i)){s.achievements.push(i);got.push(name)}});if(got.length){mark();setTimeout(()=>toast('🏅 Достижение: '+got.join(', ')),300)}}
+function showAchievements(){const html=achievements.map(([ico,name,desc,fn],i)=>`<div class="achievement ${s.achievements.includes(i)?'':'locked'}"><span class="ico">${ico}</span><div><b>${name}</b><small>${desc} · ${s.achievements.includes(i)?'Получено':'Не получено'}</small></div></div>`).join('');info('🏅 Достижения',html)}
+function settings(){info('⚙️ Сохранение и данные',`<p class="tiny">Игра сохраняется в памяти этого браузера. Экспортируй резервную копию, если собираешься очистить данные сайта или сменить устройство.</p><div class="actions"><button id="exportSave">⬇️ Экспорт сохранения</button><button class="secondary" id="importSave">⬆️ Импорт сохранения</button><button class="danger" id="resetSave">Сбросить игру</button></div><input id="fileInput" class="hidden" type="file" accept="application/json">`);$('exportSave').onclick=exportSave;$('importSave').onclick=()=>$('fileInput').click();$('fileInput').onchange=importSave;$('resetSave').onclick=resetSave}
+function exportSave(){const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hlebograd-save.json';a.click();URL.revokeObjectURL(url);toast('Резервная копия сохранена')}
+function importSave(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{const x=parseSave(r.result);if(!x||!confirm('Заменить текущий прогресс импортированным сохранением?'))return;s=normalise(x);persist();toast('Сохранение импортировано');$('infoModal').classList.remove('show')};r.readAsText(f);e.target.value=''}
+function resetSave(){if(!confirm('Точно начать заново? Сначала экспортируй сохранение, если хочешь его оставить.'))return;localStorage.removeItem(KEY);localStorage.removeItem(OLD);s=normalise(base);persist();$('infoModal').classList.remove('show');toast('Новая история начинается!')}
+// Easter egg: tap the old tree three times within 2.5 seconds. A secret is awarded only once.
+let taps=0,lastTap=0,lastTree=-1;document.querySelectorAll('.tree').forEach((t,i)=>t.addEventListener('click',()=>{const now=Date.now();if(now-lastTap>2500||lastTree!==i)taps=0;lastTap=now;lastTree=i;taps++;if(taps>=3){taps=0;if(addSecret('tree',777,'тайник под корнями'))toast('🍞 Под корнями дерева обнаружен люк!')}}));
+document.querySelectorAll('.building').forEach(b=>b.addEventListener('click',()=>open(b.dataset.place)));$('close').onclick=close;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))close()});$('infoClose').onclick=()=>$('infoModal').classList.remove('show');$('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal'))$('infoModal').classList.remove('show')});document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){close();$('infoModal').classList.remove('show');return}
+ if(!activePlace)return;
+ const k=e.key.toLowerCase(),dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ if(dirs[k]){e.preventDefault();moveRoom(...dirs[k])}
+ if(k==='e'||k===' '){e.preventDefault();interactBufferUntil=Date.now()+180;interactRoom()}
+});
+$('interactBtn').onclick=interactRoom;
+document.querySelectorAll('[data-move]').forEach(b=>{const [dx,dy]=b.dataset.move.split(',').map(Number);b.addEventListener('pointerdown',e=>{e.preventDefault();moveRoom(dx,dy)})});$('saveName').onclick=()=>{const n=$('nickname').value.trim().replace(/[<>]/g,'').slice(0,16);if(!n){toast('Введи имя');return}s.name=n;persist();toast('Профиль обновлён')};$('claimDaily').onclick=()=>{action('claimDaily');render()};$('waitHour').onclick=waitHour;$('openTasks').onclick=tasks;$('openAchievements').onclick=showAchievements;$('openSettings').onclick=settings;
+
+async function api(path,options={}){const res=await fetch(API+path,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||('Ошибка сервера '+res.status));return data}
+function onlineStatus(text,connected=false){$('onlineStatus').textContent=text;$('onlineBadge').textContent=connected?'В СЕТИ':'НЕ В СЕТИ';$('onlineBadge').className='badge '+(connected?'online-connected':'online-offline')}
+function showAccount(user){onlineUser=user.username;$('authCard').classList.add('hidden');$('accountCard').classList.remove('hidden');$('onlinePlayerName').textContent=user.username;$('submitScoreBtn').disabled=false;onlineStatus('Аккаунт подключён: '+user.username,true);refreshLeaderboard();if(activePlace)connectOnlineRoom(activePlace)}
+function showGuest(){onlineUser=null;$('authCard').classList.remove('hidden');$('accountCard').classList.add('hidden');$('submitScoreBtn').disabled=true;onlineStatus('Офлайн-режим · подключи аккаунт, чтобы увидеть других игроков');disconnectOnlineRoom()}
+async function auth(mode){const username=$('onlineUser').value.trim(),password=$('onlinePass').value;if(!username||!password){toast('Введи имя и пароль.');return}try{const data=await api('/'+mode,{method:'POST',body:JSON.stringify({username,password})});showAccount(data.user);$('onlinePass').value='';toast(mode==='register'?'Аккаунт создан!':'С возвращением, '+data.user.username+'!')}catch(e){toast(e.message)}}
+async function refreshLeaderboard(){try{const d=await api('/leaderboard');const list=$('leaderboardList');list.innerHTML='';if(!d.items.length){list.innerHTML='<li>Пока нет опубликованных рекордов.</li>';return}d.items.forEach((p,i)=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent=p.username;li.append(document.createTextNode((i+1)+'. '),b,document.createTextNode(' — '+compactOnline(p.score)+' крошек'));list.append(li)})}catch(e){$('leaderboardList').innerHTML='<li>Сервер пока не подключён.</li>';}}
+function compactOnline(v){try{const n=BigInt(v);if(n<1000000n)return n.toLocaleString('ru-RU');const t=n.toString(),g=Math.floor((t.length-1)/3),u=['',' тыс.',' млн',' млрд',' трлн',' квадрлн',' квинтлн'];return g<u.length?t.slice(0,t.length-g*3)+u[g]:t.slice(0,3)+'e'+(t.length-1)}catch{return String(v)}}
+async function cloudSave(){if(!onlineUser)return;try{await api('/save',{method:'POST',body:JSON.stringify({save:JSON.stringify(s)})});$('cloudHint').textContent='Облачная копия обновлена '+new Date().toLocaleTimeString();toast('Сохранение отправлено в облако.')}catch(e){toast(e.message)}}
+async function cloudLoad(){if(!onlineUser)return;try{const d=await api('/save');if(!d.save){toast('В облаке пока нет сохранения.');return}if(!confirm('Заменить текущий прогресс облачным сохранением? Сначала можно сделать экспорт.'))return;const parsed=JSON.parse(d.save);if(!parsed||typeof parsed!=='object'||!parsed.version)throw new Error('Некорректное облачное сохранение');s=normalise(parsed);persist();toast('Облачное сохранение загружено.');}catch(e){toast(e.message)}}
+async function publishScore(){if(!onlineUser)return;try{const d=await api('/score',{method:'POST',body:JSON.stringify({score:String(s.earned||'0')})});$('scoreHint').textContent='Опубликовано: '+compactOnline(d.score)+' крошек';refreshLeaderboard();toast('Рекорд отправлен в общий рейтинг!')}catch(e){toast(e.message)}}
+function disconnectOnlineRoom(){if(onlineReconnect){clearTimeout(onlineReconnect);onlineReconnect=null}if(onlineSocket){try{onlineSocket.close()}catch{}onlineSocket=null}onlinePeers=[];$('roomOnlineStatus').textContent='Не подключено к комнате';$('roomOnlinePlayers').textContent='Войди в аккаунт и открой здание.'}
+function connectOnlineRoom(place){if(!onlineUser||!place)return;disconnectOnlineRoom();const proto=location.protocol==='https:'?'wss:':'ws:';const ws=new WebSocket(proto+'//'+location.host+API+'/room?place='+encodeURIComponent(place));onlineSocket=ws;$('roomOnlineStatus').textContent='Подключаемся к комнате…';ws.onopen=()=>{if(onlineSocket!==ws)return;$('roomOnlineStatus').textContent='● Ты в общей комнате: '+(places[place]?.name||place);sendOnlinePosition()};ws.onmessage=e=>{if(onlineSocket!==ws)return;try{const m=JSON.parse(e.data);if(m.type==='presence'){onlinePeers=m.players||[];$('roomOnlinePlayers').textContent=onlinePeers.length+' игрок(ов) в помещении: '+onlinePeers.map(p=>p.username).join(', ');if(activePlace)renderExplorer()}}catch{}};ws.onclose=()=>{if(onlineSocket!==ws)return;onlineSocket=null;$('roomOnlineStatus').textContent='Соединение потеряно · можно продолжать офлайн';onlinePeers=[];if(activePlace&&onlineUser)onlineReconnect=setTimeout(()=>connectOnlineRoom(activePlace),5000);if(activePlace)renderExplorer()};ws.onerror=()=>{$('roomOnlineStatus').textContent='Онлайн-сервер недоступен';}}
+function sendOnlinePosition(){if(!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN||!activePlace)return;onlineSocket.send(JSON.stringify({type:'move',place:activePlace,x:roomPos.x,y:roomPos.y}))}
+$('registerBtn').onclick=()=>auth('register');$('loginBtn').onclick=()=>auth('login');$('logoutBtn').onclick=async()=>{try{await api('/logout',{method:'POST',body:'{}'})}catch{}showGuest();toast('Ты вышел из аккаунта.')};$('cloudSaveBtn').onclick=cloudSave;$('cloudLoadBtn').onclick=cloudLoad;$('submitScoreBtn').onclick=publishScore;$('refreshBoardBtn').onclick=refreshLeaderboard;
+api('/me').then(d=>{if(d.user)showAccount(d.user);else showGuest()}).catch(()=>{showGuest();$('onlineStatus').textContent='Сервер ещё не подключён · одиночная игра доступна'});
+
+// Daily reset for market contracts. No server clock: this is a local casual-game cycle.
+const today=dayKey();if(s.lastDaily!==today){s.lastDaily=today;s.marketDeals=0;s.dailyProgress=0;s.dailyClaimed=false;mark()}
+// Passive income is calculated from elapsed wall-clock time, capped to four hours.
+const now=Date.now(),away=Math.max(0,Math.min(now-(s.lastSeen||now),4*60*60*1000));if(away>5000){const bonus=passiveRate()*BigInt(Math.floor(away/1000));s.crumbs=(B(s.crumbs)+bonus).toString();s.earned=(B(s.earned)+bonus).toString();s.record=(B(s.record)>B(s.crumbs)?s.record:s.crumbs);toast('Пока тебя не было, город заработал '+compact(bonus)+' крошек!')};s.lastSeen=now;render();persist();setInterval(()=>{s.worldMinutes=(Number(s.worldMinutes)||540)+2;const n=passiveRate();s.crumbs=(B(s.crumbs)+n).toString();s.earned=(B(s.earned)+n).toString();if(B(s.crumbs)>B(s.record))s.record=s.crumbs;mark();renderExplorerIfRoom();render()},1000);setInterval(()=>{if(dirty)persist()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)persist()});window.addEventListener('pagehide',()=>{if(dirty)persist()});
+})();
+</script></body></html>

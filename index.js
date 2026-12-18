@@ -1,0 +1,207 @@
+import { DurableObject } from 'cloudflare:workers';
+
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+const COOKIE = 'hlebograd_session';
+const encoder = new TextEncoder();
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...headers } });
+}
+function readCookie(request, name) {
+  const raw = request.headers.get('Cookie') || '';
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i > -1 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return '';
+}
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function randomToken(bytes = 32) {
+  const a = new Uint8Array(bytes); crypto.getRandomValues(a); return b64url(a);
+}
+async function sha256(value) {
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function passwordHash(password, salt) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: encoder.encode(salt), iterations: 120000, hash: 'SHA-256' }, key, 256);
+  return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function currentUser(request, env) {
+  const token = readCookie(request, COOKIE);
+  if (!token) return null;
+  const tokenHash = await sha256(token);
+  return await env.DB.prepare(`SELECT u.id, u.username FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?`).bind(tokenHash, Date.now()).first();
+}
+function cookie(token, maxAge = 60 * 60 * 24 * 30) {
+  return `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+}
+async function createSession(userId, env) {
+  const token = randomToken();
+  await env.DB.prepare('INSERT INTO sessions (token_hash,user_id,expires_at,created_at) VALUES (?,?,?,?)')
+    .bind(await sha256(token), userId, Date.now() + 30 * 86400000, Date.now()).run();
+  return token;
+}
+
+async function rateLimited(request, env, scope, limit, windowMs) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const key = await sha256(scope + ':' + ip);
+  const now = Date.now();
+  await env.DB.prepare(`INSERT INTO rate_limits (key,window_start,count) VALUES (?,?,1) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN window_start+? < ? THEN 1 ELSE count+1 END, window_start=CASE WHEN window_start+? < ? THEN ? ELSE window_start END`)
+    .bind(key, now, windowMs, now, windowMs, now, now).run();
+  const row = await env.DB.prepare('SELECT count FROM rate_limits WHERE key=?').bind(key).first();
+  return Number(row?.count || 0) > limit;
+}
+
+async function bodyJson(request, max = 120000) {
+  const text = await request.text();
+  if (text.length > max) throw new Error('Слишком большой запрос.');
+  try { return JSON.parse(text || '{}'); } catch { throw new Error('Некорректный JSON.'); }
+}
+const validName = name => typeof name === 'string' && /^[\p{L}\p{N}_-]{3,18}$/u.test(name);
+const validScore = score => typeof score === 'string' && /^\d{1,60}$/.test(score);
+
+async function handleApi(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' } });
+
+  if (path === '/api/register' && request.method === 'POST') {
+    if (await rateLimited(request, env, 'register', 5, 60 * 60 * 1000)) return json({ error: 'Слишком много регистраций с этого подключения. Попробуй позже.' }, 429);
+    const { username, password } = await bodyJson(request, 2048);
+    if (!validName(username)) return json({ error: 'Имя: 3–18 букв, цифр, дефисов или подчёркиваний.' }, 400);
+    if (typeof password !== 'string' || password.length < 10 || password.length > 72) return json({ error: 'Пароль должен содержать от 10 до 72 символов.' }, 400);
+    const norm = username.toLocaleLowerCase('ru-RU');
+    const exists = await env.DB.prepare('SELECT id FROM users WHERE username_norm=?').bind(norm).first();
+    if (exists) return json({ error: 'Это имя уже занято.' }, 409);
+    const salt = randomToken(16), hash = await passwordHash(password, salt), id = randomToken(16), now = Date.now();
+    await env.DB.prepare('INSERT INTO users (id,username,username_norm,password_salt,password_hash,created_at) VALUES (?,?,?,?,?,?)')
+      .bind(id, username, norm, salt, hash, now).run();
+    const token = await createSession(id, env);
+    return json({ user: { id, username } }, 201, { 'set-cookie': cookie(token) });
+  }
+
+  if (path === '/api/login' && request.method === 'POST') {
+    if (await rateLimited(request, env, 'login', 12, 15 * 60 * 1000)) return json({ error: 'Слишком много попыток входа. Подожди 15 минут.' }, 429);
+    const { username, password } = await bodyJson(request, 2048);
+    if (typeof username !== 'string' || typeof password !== 'string') return json({ error: 'Введи имя и пароль.' }, 400);
+    const user = await env.DB.prepare('SELECT id,username,password_salt,password_hash FROM users WHERE username_norm=?').bind(username.toLocaleLowerCase('ru-RU')).first();
+    if (!user || await passwordHash(password, user.password_salt) !== user.password_hash) return json({ error: 'Неверное имя или пароль.' }, 401);
+    const token = await createSession(user.id, env);
+    return json({ user: { id: user.id, username: user.username } }, 200, { 'set-cookie': cookie(token) });
+  }
+
+  if (path === '/api/logout' && request.method === 'POST') {
+    const token = readCookie(request, COOKIE);
+    if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha256(token)).run();
+    return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
+  }
+
+  if (path === '/api/me' && request.method === 'GET') {
+    const user = await currentUser(request, env);
+    return json({ user: user ? { id: user.id, username: user.username } : null });
+  }
+
+  if (path === '/api/leaderboard' && request.method === 'GET') {
+    const rows = await env.DB.prepare(`SELECT u.username, s.score FROM scores s JOIN users u ON u.id=s.user_id ORDER BY length(s.score) DESC, s.score DESC, s.updated_at ASC LIMIT 20`).all();
+    return json({ items: rows.results || [] });
+  }
+
+  if (path === '/api/score' && request.method === 'POST') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
+    const { score } = await bodyJson(request, 2048);
+    if (!validScore(score)) return json({ error: 'Некорректный рекорд.' }, 400);
+    const normalizedScore = BigInt(score).toString();
+    const old = await env.DB.prepare('SELECT score FROM scores WHERE user_id=?').bind(user.id).first();
+    const best = old && (old.score.length > normalizedScore.length || (old.score.length === normalizedScore.length && old.score > normalizedScore)) ? old.score : normalizedScore;
+    await env.DB.prepare(`INSERT INTO scores (user_id,score,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET score=excluded.score,updated_at=excluded.updated_at`)
+      .bind(user.id, best, Date.now()).run();
+    return json({ score: best });
+  }
+
+  if (path === '/api/save' && request.method === 'GET') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
+    const row = await env.DB.prepare('SELECT save_json,updated_at FROM cloud_saves WHERE user_id=?').bind(user.id).first();
+    return json({ save: row?.save_json || null, updatedAt: row?.updated_at || null });
+  }
+
+  if (path === '/api/save' && request.method === 'POST') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
+    const { save } = await bodyJson(request, 120000);
+    if (typeof save !== 'string' || save.length > 100000) return json({ error: 'Сохранение пустое или слишком большое.' }, 400);
+    let parsed;
+    try { parsed = JSON.parse(save); } catch { return json({ error: 'Сохранение повреждено.' }, 400); }
+    if (!parsed || typeof parsed !== 'object' || !parsed.version || typeof parsed.crumbs !== 'string' || !/^\d{1,60}$/.test(parsed.crumbs)) return json({ error: 'Формат сохранения не поддерживается.' }, 400);
+    await env.DB.prepare(`INSERT INTO cloud_saves (user_id,save_json,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET save_json=excluded.save_json,updated_at=excluded.updated_at`)
+      .bind(user.id, save, Date.now()).run();
+    return json({ ok: true, updatedAt: Date.now() });
+  }
+
+  if (path === '/api/room' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
+    const place = url.searchParams.get('place') || 'town';
+    const allowed = new Set(['bakery','market','library','mill','station','cellar']);
+    if (!allowed.has(place)) return json({ error: 'Неизвестная комната.' }, 400);
+    const id = env.TOWN_ROOMS.idFromName('room:' + place);
+    const stub = env.TOWN_ROOMS.get(id);
+    const headers = new Headers(request.headers);
+    headers.set('x-player-id', user.id);
+    headers.set('x-player-name', user.username);
+    return stub.fetch(new Request(request, { headers }));
+  }
+
+  return json({ error: 'Маршрут не найден.' }, 404);
+}
+
+export class TownRoom extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.ctx = ctx; }
+  async fetch(request) {
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('WebSocket required', { status: 426 });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    const player = { id: request.headers.get('x-player-id') || '', username: request.headers.get('x-player-name') || 'Игрок', place: 'bakery', x: 4, y: 5 };
+    const url = new URL(request.url); player.place = url.searchParams.get('place') || 'bakery';
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment(player);
+    this.broadcast();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  webSocketMessage(ws, message) {
+    if (typeof message !== 'string' || message.length > 512) return;
+    let data; try { data = JSON.parse(message); } catch { return; }
+    if (data.type !== 'move') return;
+    const p = ws.deserializeAttachment(); if (!p) return;
+    const x = Number(data.x), y = Number(data.y);
+    const allowed = new Set(['bakery','market','library','mill','station','cellar']);
+    if (!allowed.has(data.place) || data.place !== p.place || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 8 || y < 0 || y > 6) return;
+    p.place = data.place; p.x = x; p.y = y; ws.serializeAttachment(p);
+    this.broadcast();
+  }
+  webSocketClose(ws) { try { ws.close(); } catch {} this.broadcast(); }
+  webSocketError(ws) { try { ws.close(); } catch {} this.broadcast(); }
+  broadcast() {
+    const players = this.ctx.getWebSockets().map(ws => ws.deserializeAttachment()).filter(Boolean);
+    const payload = JSON.stringify({ type: 'presence', players });
+    for (const ws of this.ctx.getWebSockets()) { try { ws.send(payload); } catch {} }
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      try { return await handleApi(request, env); }
+      catch (error) { return json({ error: 'Внутренняя ошибка сервера. Проверь D1 и журналы Worker.', detail: env.ENVIRONMENT === 'development' ? String(error?.stack || error) : undefined }, 500); }
+    }
+    return env.ASSETS.fetch(request);
+  }
+};

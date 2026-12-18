@@ -1,0 +1,24 @@
+name = "hlebograd-online"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hlebograd-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[[durable_objects.bindings]]
+name = "TOWN_ROOMS"
+class_name = "TownRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TownRoom"]
+
+[vars]
+ENVIRONMENT = "production"
