@@ -178,8 +178,18 @@ export class TownRoom extends DurableObject {
   webSocketMessage(ws, message) {
     if (typeof message !== 'string' || message.length > 512) return;
     let data; try { data = JSON.parse(message); } catch { return; }
-    if (data.type !== 'move') return;
     const p = ws.deserializeAttachment(); if (!p) return;
+    if (data.type === 'chat') {
+      const now = Date.now();
+      if (now - Number(p.lastChatAt || 0) < 1500) return;
+      const text = String(data.text || '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim().slice(0, 160);
+      if (!text) return;
+      p.lastChatAt = now; ws.serializeAttachment(p);
+      const payload = JSON.stringify({ type: 'chat', username: p.username, text, at: now });
+      for (const peer of this.ctx.getWebSockets()) { try { peer.send(payload); } catch {} }
+      return;
+    }
+    if (data.type !== 'move') return;
     const x = Number(data.x), y = Number(data.y);
     const allowed = new Set(['bakery','market','library','mill','station','cellar']);
     if (!allowed.has(data.place) || data.place !== p.place || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 8 || y < 0 || y > 6) return;
