@@ -967,6 +967,7 @@ function enqueueLeaderboardSale(){
 }
 async function flushLeaderboardSales(){
  if(!onlineUser||scoreQueueBusy||Number(s.pendingScoreSales||0)<=0)return;
+ if(scoreQueueTimer){clearTimeout(scoreQueueTimer);scoreQueueTimer=null}
  scoreQueueBusy=true;
  try{
   const d=await api('/score',{method:'POST',body:JSON.stringify({event:'bread_sale'})});
