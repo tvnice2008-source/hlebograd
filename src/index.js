@@ -140,8 +140,9 @@ async function handleApi(request, env) {
   }
 
   if (path === '/api/leaderboard' && request.method === 'GET') {
-    const rows = await env.DB.prepare(`SELECT u.username, s.score FROM scores s JOIN users u ON u.id=s.user_id ORDER BY length(s.score) DESC, s.score DESC, s.updated_at ASC LIMIT 20`).all();
-    return json({ items: rows.results || [] });
+    const rows = await env.DB.prepare(`SELECT u.username, s.score, c.save_json FROM scores s JOIN users u ON u.id=s.user_id LEFT JOIN cloud_saves c ON c.user_id=u.id ORDER BY length(s.score) DESC, s.score DESC, s.updated_at ASC LIMIT 20`).all();
+    const items = (rows.results || []).map(row => { let save = {}; try { save = JSON.parse(row.save_json || '{}') || {}; } catch {} let earned = 0n; try { earned = BigInt(String(save.earned || '0')); } catch {} let level = 1, threshold = 1000n; while (earned >= threshold && level < 100) { level++; threshold *= 100n; } return { username: row.username, score: row.score, level, baked: Number(save.baked) || 0, earned: earned.toString(), achievements: Array.isArray(save.achievements) ? save.achievements.length : 0, districts: Array.isArray(save.unlocked) ? save.unlocked.length : 0, selectedBread: typeof save.collection?.selected === 'string' ? save.collection.selected : null }; });
+    return json({ items });
   }
 
   if (path === '/api/score' && request.method === 'POST') {
