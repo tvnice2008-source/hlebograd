@@ -1010,7 +1010,7 @@ async function flushLeaderboardSales(){
   mark();persist();
   $('scoreHint').textContent='Учтено продаж: '+compactOnline(d.score)+(s.pendingScoreSales?' · в очереди: '+s.pendingScoreSales:'');
   if(s.pendingScoreSales>0)scoreQueueTimer=setTimeout(flushLeaderboardSales,2700);
-  else{await cloudSave(true);refreshLeaderboard()}
+  else{cloudSaveRefresh=true;await cloudSave(true)}
  }catch(e){
   $('scoreHint').textContent='Рейтинг временно недоступен: '+e.message+' · продажи сохранены в очереди';
   scoreQueueTimer=setTimeout(flushLeaderboardSales,Math.max(3000,e.message.includes('Слишком частые')?3000:10000));
