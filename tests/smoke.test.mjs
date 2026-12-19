@@ -78,3 +78,8 @@ test('enterprise storage expands with worker throughput', () => {
   assert.match(clientCode, /1000\+power\*4/);
   assert.match(clientCode, /склад '\+compact\(currentCap\)/);
 });
+
+test('advanced warehouse panels are collapsible without removing their controls', () => {
+  assert.match(html, /<details class="warehouse-details"><summary>🗺️ Подробная карта складской сети<\\/summary><section class="warehouse-network"/);
+  assert.match(html, /<details class="warehouse-details"><summary>🏬 Центральный склад и автопополнение<\\/summary><section class="city-warehouse"/);
+});
