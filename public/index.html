@@ -363,6 +363,16 @@ return n}
 function load(){try{let x=parseSave(localStorage.getItem(KEY));if(!x){const old=parseSave(localStorage.getItem(OLD));if(old){x={...old,version:2,oven:Math.max(1,Number(old.upgrade||0)+1),mill:0};console.info('Старое сохранение перенесено в новую версию.')}}return normalise(x||base)}catch{return normalise(base)}}
 s=load();$('nickname').value=s.name==='Гость'?'':s.name;
 function persist(){try{s.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(s));dirty=false;$('saveStatus').textContent='Сохранено'}catch(e){$('saveStatus').textContent='Ошибка сохранения';toast('Не удалось сохранить игру. Освободи место в браузере.')}render()}
+
+// Локальная команда разработчика: одноразовый подарок в текущем сохранении.
+window.devGiveMillion=function(){
+ if(s.devMillionGiftClaimed){toast('Подарок разработчика уже получен в этом сохранении.');return false}
+ s.devMillionGiftClaimed=true;
+ gain(1000000n,'Подарок разработчика');
+ persist();
+ if(onlineUser)cloudSave();
+ return true;
+};
 function mark(){dirty=true;$('saveStatus').textContent='Есть изменения'}
 function B(x){return BigInt(String(x))}
 function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
