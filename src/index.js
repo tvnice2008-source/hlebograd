@@ -69,7 +69,8 @@ function nicknameVariants(value) {
   const source = String(value ?? '').normalize('NFKC').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
   const confusable = source.replace(/[aceopxykmth]/g, ch => ({a:'а',c:'с',e:'е',o:'о',p:'р',x:'х',y:'у',k:'к',m:'м',t:'т',h:'н'}[ch] || ch))
     .replace(/0/g,'о').replace(/1/g,'и').replace(/3/g,'з').replace(/4/g,'ч').replace(/5/g,'с').replace(/7/g,'т').replace(/8/g,'в');
-  return [source, confusable].map(v => v.replace(/[_-]/g, ''));
+  const latinMixed = confusable.replace(/[а-я]/g, ch => ({а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'}[ch] || ch));
+  return [source, confusable, latinMixed].map(v => v.replace(/[_-]/g, ''));
 }
 const validName = name => typeof name === 'string'
   && /^[\p{L}\p{N}_-]{3,18}$/u.test(name)
