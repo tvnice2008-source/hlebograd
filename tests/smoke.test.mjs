@@ -92,3 +92,21 @@ test('idle rooms redraw only after state changes or an in-game hour boundary', (
   assert.match(clientCode, /hourKey!==roomRenderHour/);
   assert.match(clientCode, /\|\|dirty/);
 });
+
+test('cloud saves serialize concurrent requests and retain newer state', () => {
+  assert.match(clientCode, /cloudSaveBusy=false,cloudSaveAgain=false/);
+  assert.match(clientCode, /while\(cloudSaveAgain&&onlineUser\)/);
+});
+
+test('cloud restore preserves the larger pending leaderboard queue', () => {
+  assert.match(clientCode, /const cloudPending=Math\.max\(0,Number\(cloud\.pendingScoreSales\)\|\|0\)/);
+  assert.match(clientCode, /const pending=Math\.max\(localPending,cloudPending\)/);
+});
+
+test('leaderboard retry timer is cleared before a manual queue flush', () => {
+  assert.match(clientCode, /if\(scoreQueueTimer\)\{clearTimeout\(scoreQueueTimer\);scoreQueueTimer=null\}/);
+});
+
+test('city clock and weather still update on lightweight ticks', () => {
+  assert.match(clientCode, /if\(activeTab==='city'\)safe\('погода',updateWorldUI\)/);
+});
