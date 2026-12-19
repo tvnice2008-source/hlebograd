@@ -63,7 +63,19 @@ async function bodyJson(request, max = 120000) {
   if (text.length > max) throw new Error('Слишком большой запрос.');
   try { return JSON.parse(text || '{}'); } catch { throw new Error('Некорректный JSON.'); }
 }
-const validName = name => typeof name === 'string' && /^[\p{L}\p{N}_-]{3,18}$/u.test(name);
+const FORBIDDEN_NICK_WORDS=['хуй','хуи','пизд','еба','ебл','бля','сука','сучк','мудак','залуп','гандон','шлюх','пидор','пидар','чмо','уеб','наеб','выеб','дерьм','говн','жопа','fuck','shit','bitch','asshole','bastard','cunt','nigger','faggot','whore','slut','dick','porn','hentai'];
+const RESERVED_NICK_WORDS=['admin','administrator','moderator','staff','support','system','root','админ','администратор','модератор','поддержка','разработчик','система'];
+function nicknameVariants(value) {
+  const source = String(value ?? '').normalize('NFKC').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
+  const confusable = source.replace(/[aceopxykmth]/g, ch => ({a:'а',c:'с',e:'е',o:'о',p:'р',x:'х',y:'у',k:'к',m:'м',t:'т',h:'н'}[ch] || ch))
+    .replace(/0/g,'о').replace(/1/g,'и').replace(/3/g,'з').replace(/4/g,'ч').replace(/5/g,'с').replace(/7/g,'т').replace(/8/g,'в');
+  return [source, confusable].map(v => v.replace(/[_-]/g, ''));
+}
+const validName = name => typeof name === 'string'
+  && /^[\p{L}\p{N}_-]{3,18}$/u.test(name)
+  && !FORBIDDEN_NICK_WORDS.some(word => nicknameVariants(name).some(v => v.includes(word)))
+  && !RESERVED_NICK_WORDS.some(word => nicknameVariants(name).some(v => v === word || v.startsWith(word)));
+const validNameFormat = name => typeof name === 'string' && /^[\p{L}\p{N}_-]{3,18}$/u.test(name);
 
 async function handleApi(request, env) {
   const url = new URL(request.url);
@@ -73,7 +85,8 @@ async function handleApi(request, env) {
   if (path === '/api/register' && request.method === 'POST') {
     if (await rateLimited(request, env, 'register', 5, 60 * 60 * 1000)) return json({ error: 'Слишком много регистраций с этого подключения. Попробуй позже.' }, 429);
     const { username, password } = await bodyJson(request, 2048);
-    if (!validName(username)) return json({ error: 'Имя: 3–18 букв, цифр, дефисов или подчёркиваний.' }, 400);
+    if (!validNameFormat(username)) return json({ error: 'Ник должен содержать 3–18 символов: буквы, цифры, дефис или подчёркивание.' }, 400);
+    if (!validName(username)) return json({ error: 'Этот ник содержит запрещённое слово или похож на имя администрации.' }, 400);
     if (typeof password !== 'string' || password.length < 10 || password.length > 72) return json({ error: 'Пароль должен содержать от 10 до 72 символов.' }, 400);
     const norm = username.toLocaleLowerCase('ru-RU');
     const exists = await env.DB.prepare('SELECT id FROM users WHERE username_norm=?').bind(norm).first();
@@ -93,6 +106,25 @@ async function handleApi(request, env) {
     if (!user || await passwordHash(password, user.password_salt) !== user.password_hash) return json({ error: 'Неверное имя или пароль.' }, 401);
     const token = await createSession(user.id, env);
     return json({ user: { id: user.id, username: user.username } }, 200, { 'set-cookie': cookie(token) });
+  }
+
+  if (path === '/api/username' && request.method === 'POST') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
+    if (await rateLimited(request, env, 'rename', 5, 60 * 60 * 1000)) return json({ error: 'Слишком много смен ника. Попробуй позже.' }, 429);
+    const { username } = await bodyJson(request, 2048);
+    if (!validNameFormat(username)) return json({ error: 'Ник должен содержать 3–18 символов: буквы, цифры, дефис или подчёркивание.' }, 400);
+    if (!validName(username)) return json({ error: 'Этот ник содержит запрещённое слово или похож на имя администрации.' }, 400);
+    const norm = username.toLocaleLowerCase('ru-RU');
+    const exists = await env.DB.prepare('SELECT id FROM users WHERE username_norm=? AND id<>?').bind(norm, user.id).first();
+    if (exists) return json({ error: 'Это имя уже занято.' }, 409);
+    try {
+      await env.DB.prepare('UPDATE users SET username=?, username_norm=? WHERE id=?').bind(username, norm, user.id).run();
+    } catch (error) {
+      if (String(error?.message || error).includes('UNIQUE constraint failed')) return json({ error: 'Это имя уже занято.' }, 409);
+      throw error;
+    }
+    return json({ user: { id: user.id, username } });
   }
 
   if (path === '/api/logout' && request.method === 'POST') {
