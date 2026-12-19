@@ -164,6 +164,7 @@ body{padding-bottom:100px}
 @media(max-width:520px){.wrap{padding:9px;padding-bottom:145px}.top{padding:10px 11px}.map{min-height:490px}.building{min-height:78px;width:86px}.building .emoji{font-size:28px}.building strong{font-size:10px}.building small{font-size:8px}.bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);width:calc(100% - 18px);gap:4px;padding:6px}.bottom-nav button{font-size:10px;line-height:1.15;padding:8px 2px;min-height:35px}.intro{gap:10px}.room{max-height:92dvh}.wheel-cost{align-items:flex-start;flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){.bread-wheel-disc.spinning,.bread-wheel-result{animation:none!important}}
 .achievement-tools{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px;margin:10px 0}.achievement-tools input,.achievement-tools select{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#17271f;color:var(--cream)}.achievement-tools select{cursor:pointer}@media(max-width:440px){.achievement-tools{grid-template-columns:1fr}}
+.collection-tools{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px;margin:9px 0}.collection-tools input,.collection-tools select{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#17271f;color:var(--cream)}@media(max-width:440px){.collection-tools{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main class="wrap">
@@ -304,13 +305,28 @@ function showBreadCollection(){
  if(!s.collection.enabled){toast('Сначала включи коллекцию в настройках.');return}
  const owned=breadCollectionItems.filter(x=>(Number(s.collection.counts[x.name])||0)>0).sort((a,b)=>breadCollectionItems.indexOf(a)-breadCollectionItems.indexOf(b));
  const total=breadCollectionItems.length+(s.collection.secret?1:0);
- const secretHtml=s.collection.secret?'<div class="collection-item secret"><b>Ты особенный человек!</b><span>Секретная · 1</span><button class="ghost" data-select-bread="Ты особенный человек!">'+(s.collection.selected==='Ты особенный человек!'?'Выбран':'Выбрать')+'</button></div>':'';
- const rows=owned.map(x=>'<div class="collection-item" style="border-left-color:'+(breadRankColors[x.rank]||'#aaa')+'"><b>'+escapeBreadText(x.name)+'</b><span>'+escapeBreadText(x.rank)+' · '+s.collection.counts[x.name]+'×</span><button class="ghost" data-select-bread="'+escapeBreadText(x.name)+'">'+(s.collection.selected===x.name?'Выбран':'Выбрать')+'</button></div>').join('');
+ const ranks=['Обычные','Необычные','Редкие','Эпические','Мемные','Мифические','Абсурдные','Эволюционные','Секретная'];
+ const options='<option value="all">Все ранги</option>'+ranks.map(rank=>'<option value="'+rank+'">'+rank+'</option>').join('');
+ const selectedText=s.collection.selected?escapeBreadText(s.collection.selected):'не выбран';
  const clear=s.collection.selected?'<button class="ghost" id="clearBreadSelection">Не показывать хлеб в ТОПе</button>':'';
- info('📚 Коллекция хлебов',`<div class="notice">Открыто ${owned.length+(s.collection.secret?1:0)} из ${total}. Предметы нельзя продавать или обменивать.</div><div class="collection-list">${rows||'<div class="tiny">Пока пусто. Найди скрытый механизм на вокзале и испытай удачу.</div>'}${secretHtml}</div><div class="tiny">Выбранный вариант: ${s.collection.selected?escapeBreadText(s.collection.selected):'не выбран'}</div><div class="actions">${clear}</div>`);
+ info('📚 Коллекция хлебов',`<div class="notice">Открыто ${collectionCount()} находок из ${total}. Предметы нельзя продавать или обменивать. Повторные выпадения увеличивают счётчик.</div><div class="collection-tools"><input id="collectionSearch" type="search" placeholder="🔎 Найти хлеб" aria-label="Поиск по коллекции"><select id="collectionRank" aria-label="Фильтр по редкости">${options}</select></div><div class="tiny" id="collectionResultCount"></div><div class="collection-list" id="collectionList"></div><div class="tiny">Выбранный вариант: <b id="collectionSelectedName">${selectedText}</b></div><div class="actions">${clear}</div>`);
+ const search=$('collectionSearch'),rank=$('collectionRank'),list=$('collectionList'),counter=$('collectionResultCount');
+ const draw=()=>{
+  const query=search.value.trim().toLocaleLowerCase('ru-RU'),selectedRank=rank.value;
+  const filtered=owned.filter(item=>(selectedRank==='all'||item.rank===selectedRank)&&(!query||(item.name+' '+item.rank).toLocaleLowerCase('ru-RU').includes(query)));
+  const showSecret=s.collection.secret&&(selectedRank==='all'||selectedRank==='Секретная')&&(!query||'ты особенный человек! секретная'.includes(query));
+  const html=filtered.map(item=>'<div class="collection-item" style="border-left-color:'+(breadRankColors[item.rank]||'#aaa')+'"><b>'+escapeBreadText(item.name)+'</b><span>'+escapeBreadText(item.rank)+' · '+s.collection.counts[item.name]+'×</span><button class="ghost" data-select-bread="'+escapeBreadText(item.name)+'">'+(s.collection.selected===item.name?'Выбран':'Выбрать')+'</button></div>').join('');
+  const secretHtml=showSecret?'<div class="collection-item secret"><b>Ты особенный человек!</b><span>Секретная · 1×</span><button class="ghost" data-select-bread="Ты особенный человек!">'+(s.collection.selected==='Ты особенный человек!'?'Выбран':'Выбрать')+'</button></div>':'';
+  list.innerHTML=html+secretHtml||(owned.length?'Ничего не найдено. Измени поиск или фильтр.':'Пока пусто. Найди скрытый механизм на вокзале и испытай удачу.');
+  counter.textContent='Показано '+(filtered.length+(showSecret?1:0))+' из '+collectionCount()+' находок';
+  document.querySelectorAll('[data-select-bread]').forEach(button=>button.onclick=()=>{
+   s.collection.selected=button.dataset.selectBread;persist();if(onlineUser)cloudSave();showBreadCollection();toast('Вариант хлеба выбран для профиля.')
+  });
+ };
+ search.addEventListener('input',draw);rank.addEventListener('change',draw);
  const clearButton=$('clearBreadSelection');
  if(clearButton)clearButton.onclick=()=>{s.collection.selected=null;persist();if(onlineUser)cloudSave();showBreadCollection();toast('Хлеб больше не отображается в ТОПе.')};
- document.querySelectorAll('[data-select-bread]').forEach(b=>b.onclick=()=>{s.collection.selected=b.dataset.selectBread;persist();if(onlineUser)cloudSave();showBreadCollection();toast('Вариант хлеба выбран для профиля.')})
+ draw()
 }
 function unlockBreadSecret(){if(s.collection.secret)return false;s.collection.secret=true;mark();persist();toast('💌 Ты особенный человек! Секрет добавлен в коллекцию.');return true}
 let breadPromoBuffer='';
