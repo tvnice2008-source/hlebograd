@@ -149,7 +149,7 @@ test('leaderboard increments are atomic and protected by a per-IP rate limit', (
   const scoreStart=worker.indexOf("if (path === '/api/score'");
   const scoreEnd=worker.indexOf("if (path === '/api/save' && request.method === 'GET')",scoreStart);
   const scoreRoute=worker.slice(scoreStart,scoreEnd);
-  assert.match(scoreRoute, /rateLimited\(request, env, 'score-ip', 30, 60 \* 1000\)/);
+  assert.match(scoreRoute, /rateLimited\(request, env, 'score-ip', 80, 60 \* 1000\)/);
   assert.match(scoreRoute, /ON CONFLICT\(user_id\) DO UPDATE SET/);
   assert.match(scoreRoute, /WHERE excluded\.updated_at - scores\.updated_at >= 2500/);
   assert.match(scoreRoute, /RETURNING CAST\(score AS TEXT\) AS score/);
