@@ -182,7 +182,7 @@ async function handleApi(request, env) {
     const user = await currentUser(request, env);
     if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
     const place = url.searchParams.get('place') || 'town';
-    const allowed = new Set(['bakery','market','library','mill','station','cellar']);
+    const allowed = new Set(['bakery','market','library','mill','station','farm','cheese','cellar']);
     if (!allowed.has(place)) return json({ error: 'Неизвестная комната.' }, 400);
     const id = env.TOWN_ROOMS.idFromName('room:' + place);
     const stub = env.TOWN_ROOMS.get(id);
