@@ -158,3 +158,10 @@ test('leaderboard increments are atomic and protected by a per-IP rate limit', (
 test('achievement scans are skipped on unchanged lightweight ticks', () => {
   assert.match(clientCode, /if\(!tickOnly\|\|progressionChanged\)safe\('достижения',checkAchievements\)/);
 });
+
+test('task journal includes first-bread instructions and direct navigation', () => {
+  assert.match(clientCode, /Памятка новичка: как испечь первую буханку/);
+  assert.match(clientCode, /Подойди к мешкам с зерном/);
+  assert.match(clientCode, /Подойди к столу и замеси тесто из 2 муки/);
+  assert.match(clientCode, /if\(current\.place\)\{closeInfo\(\);open\(current\.place\)\}/);
+});
