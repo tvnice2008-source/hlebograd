@@ -110,7 +110,7 @@ const roomConfigs={
   {x:4,y:2,icon:'🍞',name:'Золотая буханка',act:'treasure'},{x:2,y:4,icon:'🕯️',name:'Свеча',act:'schedule'}]}
 };
 let roomPos={x:4,y:5},moveStamp=0,interactBufferUntil=0,roomFirstVisit=false,roomRenderHour=-1;
-let onlineUser=null,onlineSocket=null,onlinePeers=[],onlineReconnect=null,scoreQueueTimer=null,scoreQueueBusy=false,cloudSyncTimer=null,cloudSaveBusy=false,cloudSaveAgain=false;
+let onlineUser=null,onlineSocket=null,onlinePeers=[],onlineReconnect=null,scoreQueueTimer=null,scoreQueueBusy=false,cloudSyncTimer=null,cloudSaveBusy=false,cloudSaveAgain=false,cloudSaveRefresh=false;
 const API='/api';
 const ROOM_W=9,ROOM_H=7;
 function roomObjectVisible(o){if(o.act==='book'&&s.libraryStudy<2)return false;if(o.secret){if(s.roomSecrets.includes(o.secret))return false;if(o.secret==='librarywall'&&s.libraryStudy<1)return false;if(o.secret==='bakeryloft'&&s.oven<3)return false;if(o.secret==='millcave'&&s.mill<1)return false}if(!o.nightOnly)return true;const m=worldMinuteOfDay();return m>=0&&m<240}
@@ -975,7 +975,7 @@ async function flushLeaderboardSales(){
   mark();persist();
   $('scoreHint').textContent='Учтено продаж: '+compactOnline(d.score)+(s.pendingScoreSales?' · в очереди: '+s.pendingScoreSales:'');
   if(s.pendingScoreSales>0)scoreQueueTimer=setTimeout(flushLeaderboardSales,2700);
-  else{refreshLeaderboard();cloudSave(true)}
+  else{await cloudSave(true);refreshLeaderboard()}
  }catch(e){
   $('scoreHint').textContent='Рейтинг временно недоступен: '+e.message+' · продажи сохранены в очереди';
   scoreQueueTimer=setTimeout(flushLeaderboardSales,Math.max(3000,e.message.includes('Слишком частые')?3000:10000));
@@ -1038,7 +1038,7 @@ function compactOnline(v){try{const n=BigInt(v);if(n<1000000n)return n.toLocaleS
 async function cloudSave(silent=false){
  if(!onlineUser)return;
  if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}
- if(cloudSaveBusy){cloudSaveAgain=true;return}
+ if(cloudSaveBusy){cloudSaveAgain=true;if(!silent)cloudSaveRefresh=true;return}
  cloudSaveBusy=true;
  try{
   do{
@@ -1047,7 +1047,9 @@ async function cloudSave(silent=false){
    await api('/save',{method:'POST',body:JSON.stringify({save:snapshot})});
   }while(cloudSaveAgain&&onlineUser);
   $('cloudHint').textContent='Облачная копия обновлена '+new Date().toLocaleTimeString();
-  if(!silent)toast('Сохранение отправлено в облако.')
+  const refreshAfterSave=!silent||cloudSaveRefresh;cloudSaveRefresh=false;
+  if(!silent)toast('Сохранение отправлено в облако.');
+  if(refreshAfterSave)refreshLeaderboard()
  }catch(e){
   $('cloudHint').textContent='Не удалось обновить облако: '+e.message;
   if(!silent)toast(e.message)
