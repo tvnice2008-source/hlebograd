@@ -148,7 +148,7 @@ async function handleApi(request, env) {
   if (path === '/api/score' && request.method === 'POST') {
     const user = await currentUser(request, env);
     if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
-    if (await rateLimited(request, env, 'score-ip', 30, 60 * 1000)) return json({ error: 'Слишком много запросов рейтинга с этого подключения. Подожди минуту.' }, 429);
+    if (await rateLimited(request, env, 'score-ip', 80, 60 * 1000)) return json({ error: 'Слишком много запросов рейтинга с этого подключения. Подожди минуту.' }, 429);
     const { event } = await bodyJson(request, 2048);
     if (event !== 'bread_sale') return json({ error: 'Рейтинг принимает только события продажи хлеба.' }, 400);
     const now = Date.now();
