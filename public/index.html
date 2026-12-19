@@ -373,6 +373,25 @@ window.devGiveBillion=function(){
  if(onlineUser)cloudSave();
  return true;
 };
+
+// Секретная комбинация «ХЛЕБ»: H-L-E-B вне полей ввода.
+const devGiftSequence=['KeyH','KeyL','KeyE','KeyB'];
+let devGiftProgress=0,devGiftLastKey=0;
+document.addEventListener('keydown',e=>{
+ const target=e.target;
+ if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable)){devGiftProgress=0;return}
+ if(Date.now()-devGiftLastKey>2200)devGiftProgress=0;
+ devGiftLastKey=Date.now();
+ if(e.code===devGiftSequence[devGiftProgress])devGiftProgress++;
+ else devGiftProgress=e.code===devGiftSequence[0]?1:0;
+ if(devGiftProgress===devGiftSequence.length){
+  devGiftProgress=0;
+  if(s.devBillionGiftClaimed){toast('Подарок разработчика уже получен в этом сохранении.');return}
+  if(confirm('Получить одноразовый подарок разработчика: 1 000 000 000 крошек?')){
+   window.devGiveBillion();
+  }
+ }
+});
 function mark(){dirty=true;$('saveStatus').textContent='Есть изменения'}
 function B(x){return BigInt(String(x))}
 function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
