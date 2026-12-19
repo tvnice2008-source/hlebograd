@@ -1108,5 +1108,5 @@ catchUpAutomation();
 // Backfill every achievement against the loaded save before the first screen is shown.
 checkAchievements();
 // The world clock advances without granting passive currency.
-render();persist();setInterval(()=>{s.worldMinutes=(Number(s.worldMinutes)||540)+2;runAutomationTick();processAutomaticFreight();render(true)},1000);setInterval(()=>{if(dirty)persist()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)persist()});window.addEventListener('pagehide',()=>{if(dirty)persist()});
+render();persist();setInterval(()=>{s.worldMinutes=(Number(s.worldMinutes)||540)+2;if(s.worldMinutes%60===0)mark();runAutomationTick();processAutomaticFreight();render(true)},1000);setInterval(()=>{if(dirty)persist()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)persist()});window.addEventListener('pagehide',()=>{if(dirty)persist()});
 })();
