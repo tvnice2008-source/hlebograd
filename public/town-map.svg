@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 680" role="img" aria-label="Иллюстрированная карта старого города Хлебоград">
+<defs>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#b8c58d"/><stop offset=".5" stop-color="#aab982"/><stop offset="1" stop-color="#8fa876"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#7fb8b4"/><stop offset="1" stop-color="#5d9997"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#e7d4a5"/><stop offset="1" stop-color="#c9b181"/></linearGradient>
+ <pattern id="grain" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="4" cy="8" r="1" fill="#fff" opacity=".16"/><circle cx="21" cy="18" r=".8" fill="#596d43" opacity=".12"/></pattern>
+ <pattern id="field" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18L18 0" stroke="#6f9158" stroke-width="1" opacity=".28"/></pattern>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="tree"><circle r="19" fill="#496e46"/><circle cx="-7" cy="-6" r="12" fill="#71965b"/><circle cx="8" cy="-9" r="11" fill="#89a96a"/><circle cx="3" cy="7" r="13" fill="#5f824d"/><path d="M0 12v12" stroke="#73583b" stroke-width="5"/></g>
+ <g id="house"><path d="M-37 0L0-25 37 0V31H-37Z" fill="#e5d0a1" stroke="#6c593c" stroke-width="3"/><path d="M-42 1L0-31 42 1" fill="#a65e49" stroke="#704639" stroke-width="4"/><rect x="-9" y="9" width="18" height="22" rx="2" fill="#76563c"/><rect x="-27" y="8" width="10" height="10" fill="#92b7a4"/><rect x="17" y="8" width="10" height="10" fill="#92b7a4"/></g>
+</defs>
+<rect width="1400" height="680" fill="url(#paper)"/>
+<path d="M0 0H1400V680H0Z" fill="url(#grain)"/>
+<!-- поля и лесные пятна -->
+<path d="M0 0H300L225 150 0 208Z" fill="#7f9d66" opacity=".65"/><path d="M1090 0H1400V230L1265 190Z" fill="#7d9a63" opacity=".6"/>
+<path d="M0 485L240 422 415 520 315 680H0Z" fill="url(#field)" opacity=".7"/><path d="M1110 420L1400 360V680H1180L1050 555Z" fill="url(#field)" opacity=".75"/>
+<ellipse cx="190" cy="345" rx="175" ry="120" fill="#8aa66d" opacity=".72"/><ellipse cx="1190" cy="285" rx="165" ry="140" fill="#91aa70" opacity=".6"/>
+<!-- river winding below town -->
+<path d="M-40 572C150 525 205 598 365 570S630 535 780 577 1070 643 1440 535" fill="none" stroke="#e7d7ad" stroke-width="76" opacity=".8"/>
+<path d="M-40 568C150 521 205 594 365 566S630 531 780 573 1070 639 1440 531" fill="none" stroke="url(#water)" stroke-width="61"/>
+<path d="M-40 555C150 508 205 581 365 553S630 518 780 560 1070 626 1440 518" fill="none" stroke="#b8ded0" stroke-width="3" stroke-dasharray="22 18" opacity=".7"/>
+<!-- roads -->
+<g fill="none" stroke-linecap="round">
+ <path d="M60 300C220 275 330 330 460 300S720 230 875 270 1110 315 1340 210" stroke="#ad9868" stroke-width="38"/>
+ <path d="M60 296C220 271 330 326 460 296S720 226 875 266 1110 311 1340 206" stroke="url(#road)" stroke-width="30"/>
+ <path d="M685 -30C660 105 720 180 680 300S625 440 720 520" stroke="#ad9868" stroke-width="31"/>
+ <path d="M685 -30C660 105 720 180 680 300S625 440 720 520" stroke="url(#road)" stroke-width="24"/>
+ <path d="M260 90C300 170 330 205 440 280M1000 65C940 130 920 200 900 270M1050 430C930 410 860 390 760 355M380 420C460 390 540 355 625 330" stroke="#d8c492" stroke-width="16"/>
+</g>
+<!-- town square -->
+<ellipse cx="845" cy="326" rx="128" ry="74" fill="#c8ba8c" opacity=".7" stroke="#907c55" stroke-width="4"/>
+<ellipse cx="845" cy="326" rx="98" ry="53" fill="#e6d8b1" stroke="#b19b6d" stroke-width="3"/>
+<path d="M845 282v88M775 326h140" stroke="#b8a477" stroke-width="3" stroke-dasharray="6 7"/>
+<!-- station and bakery / shops -->
+<g filter="url(#shadow)">
+ <g transform="translate(320 255) scale(1.12)"><use href="#house"/><path d="M-40 0L0-37 40 0" fill="#bd724d" stroke="#704639" stroke-width="4"/><rect x="-18" y="7" width="36" height="24" rx="3" fill="#b77e48"/><path d="M-23 7H23" stroke="#f5dfaa" stroke-width="4"/></g>
+ <g transform="translate(966 195) scale(1.04)"><use href="#house"/><path d="M-40 0L0-37 40 0" fill="#c58b4d" stroke="#704639" stroke-width="4"/><rect x="-25" y="6" width="50" height="25" fill="#a8b98b"/></g>
+ <g transform="translate(1054 393) scale(1.05)"><use href="#house"/><path d="M-40 0L0-37 40 0" fill="#786e91" stroke="#4b455c" stroke-width="4"/><rect x="-24" y="7" width="48" height="24" fill="#8b9a9b"/></g>
+ <g transform="translate(518 470) scale(1.13)"><use href="#house"/><path d="M-42 1L0-32 42 1" fill="#8f9655" stroke="#55603c" stroke-width="4"/><circle cx="0" cy="8" r="14" fill="#d8c58d" stroke="#716040" stroke-width="3"/></g>
+ <g transform="translate(686 105) scale(1.08)"><use href="#house"/><path d="M-42 1L0-34 42 1" fill="#6d7d8b" stroke="#445563" stroke-width="4"/><rect x="-29" y="5" width="58" height="10" fill="#6a543d"/></g>
+</g>
+<!-- fences, gardens, orchards -->
+<g opacity=".95">
+ <path d="M95 95l70-20 65 25-22 70-85 18Z" fill="#8ca96d" stroke="#627f52" stroke-width="5"/>
+ <use href="#tree" transform="translate(125 112) scale(.9)"/><use href="#tree" transform="translate(205 135) scale(.75)"/><use href="#tree" transform="translate(167 165) scale(.65)"/>
+ <use href="#tree" transform="translate(1265 92) scale(.9)"/><use href="#tree" transform="translate(1335 140) scale(.72)"/><use href="#tree" transform="translate(1208 180) scale(.65)"/>
+ <use href="#tree" transform="translate(112 445) scale(.85)"/><use href="#tree" transform="translate(205 470) scale(.72)"/><use href="#tree" transform="translate(1285 465) scale(.95)"/><use href="#tree" transform="translate(1360 420) scale(.68)"/>
+ <use href="#tree" transform="translate(405 120) scale(.55)"/><use href="#tree" transform="translate(560 80) scale(.58)"/><use href="#tree" transform="translate(865 95) scale(.62)"/><use href="#tree" transform="translate(1100 90) scale(.5)"/>
+ <use href="#tree" transform="translate(405 385) scale(.56)"/><use href="#tree" transform="translate(595 410) scale(.54)"/><use href="#tree" transform="translate(900 445) scale(.6)"/><use href="#tree" transform="translate(1135 525) scale(.74)"/>
+</g>
+<!-- smaller houses -->
+<g opacity=".82" filter="url(#shadow)">
+ <g transform="translate(170 285) scale(.52)"><use href="#house"/></g><g transform="translate(455 210) scale(.48)"><use href="#house"/></g>
+ <g transform="translate(1110 270) scale(.52)"><use href="#house"/></g><g transform="translate(870 150) scale(.45)"><use href="#house"/></g>
+ <g transform="translate(425 430) scale(.44)"><use href="#house"/></g><g transform="translate(940 445) scale(.46)"><use href="#house"/></g>
+</g>
+<!-- signposts and decorative details -->
+<g fill="#705b3b" opacity=".8"><circle cx="760" cy="220" r="6"/><circle cx="795" cy="233" r="4"/><circle cx="910" cy="360" r="5"/><circle cx="600" cy="180" r="5"/></g>
+<g font-family="Georgia,serif" fill="#415c3d" opacity=".75" font-style="italic">
+ <text x="65" y="235" font-size="24" transform="rotate(-9 65 235)">Старый сад</text>
+ <text x="1135" y="335" font-size="22" transform="rotate(8 1135 335)">Тихая улица</text>
+ <text x="540" y="630" font-size="20">Река Корочки</text>
+</g>
+<rect x="9" y="9" width="1382" height="662" rx="24" fill="none" stroke="#725d3f" stroke-width="14" opacity=".68"/>
+<rect x="19" y="19" width="1362" height="642" rx="18" fill="none" stroke="#f0e1ba" stroke-width="3" opacity=".8"/>
+</svg>
