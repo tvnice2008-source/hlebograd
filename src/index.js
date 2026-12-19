@@ -245,8 +245,10 @@ export default {
       try { return await handleApi(request, env); }
       catch (error) { console.error('Hlebograd API failure', { path: url.pathname, message: String(error?.message || error), stack: String(error?.stack || '') }); return json({ error: 'Внутренняя ошибка сервера. Проверь D1 и журналы Worker.', detail: env.ENVIRONMENT === 'development' ? String(error?.stack || error) : undefined }, 500); }
     }
-    const assetResponse = await env.ASSETS.fetch(request);
-    if (url.pathname === '/' || url.pathname === '/index.html') {
+    const isEntry = url.pathname === '/' || url.pathname === '/index.html';
+    const assetRequest = isEntry ? new Request(new URL('/city-expansion-0.17.html', url), request) : request;
+    const assetResponse = await env.ASSETS.fetch(assetRequest);
+    if (isEntry) {
       const headers = new Headers(assetResponse.headers);
       headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       headers.set('Pragma', 'no-cache');
