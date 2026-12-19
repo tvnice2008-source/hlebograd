@@ -373,5 +373,3 @@ const today=dayKey();if(s.lastDaily!==today){s.lastDaily=today;s.marketDeals=0;s
 render();persist();setInterval(()=>{s.worldMinutes=(Number(s.worldMinutes)||540)+2;completeTrainTrip();renderExplorerIfRoom();render()},1000);setInterval(()=>{if(dirty)persist()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)persist()});window.addEventListener('pagehide',()=>{if(dirty)persist()});
 })();
 </script></body></html>
-
-[executed on device: DESKTOP-T5V5442 (d6a7f7c2-3ecd-4712-82cf-5c843eabc202)]
