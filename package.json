@@ -1,13 +1,14 @@
 {
   "name": "hlebograd-online",
   "private": true,
-  "version": "0.32.0",
+  "version": "0.34.0",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:create": "wrangler d1 create hlebograd-db",
-    "db:init": "wrangler d1 execute hlebograd-db --remote --file=./schema.sql"
+    "db:init": "wrangler d1 execute hlebograd-db --remote --file=./schema.sql",
+    "test": "node --test"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
