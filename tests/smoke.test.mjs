@@ -66,7 +66,7 @@ test('leaderboard profile includes earned achievement details', () => {
 test('achievement list has search and status filters while masking secret names', () => {
   assert.match(clientCode, /achievementSearch/);
   assert.match(clientCode, /achievementFilter/);
-  assert.match(clientCode, /const hidden=secret&&!earned/);
+  assert.match(clientCode, /hidden=secret&&!earned/);
 });
 
 test('bread collection can be searched and filtered by rarity', () => {
