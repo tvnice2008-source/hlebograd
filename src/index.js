@@ -212,6 +212,14 @@ export default {
       try { return await handleApi(request, env); }
       catch (error) { console.error('Hlebograd API failure', { path: url.pathname, message: String(error?.message || error), stack: String(error?.stack || '') }); return json({ error: 'Внутренняя ошибка сервера. Проверь D1 и журналы Worker.', detail: env.ENVIRONMENT === 'development' ? String(error?.stack || error) : undefined }, 500); }
     }
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      headers.set('Pragma', 'no-cache');
+      headers.set('Expires', '0');
+      return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
+    }
+    return assetResponse;
   }
 };
