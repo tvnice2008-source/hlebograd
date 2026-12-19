@@ -85,8 +85,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.34.1'));
-  assert.ok(html.includes('/styles.css?v=0.34.1'));
+  assert.ok(html.includes('/game.js?v=0.34.2'));
+  assert.ok(html.includes('/styles.css?v=0.34.2'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
