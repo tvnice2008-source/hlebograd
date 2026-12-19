@@ -110,3 +110,11 @@ test('leaderboard retry timer is cleared before a manual queue flush', () => {
 test('city clock and weather still update on lightweight ticks', () => {
   assert.match(clientCode, /if\(activeTab==='city'\)safe\('погода',updateWorldUI\)/);
 });
+
+test('leaderboard refresh follows successful profile cloud saves', () => {
+  const saveStart=clientCode.indexOf('async function cloudSave(');
+  const saveEnd=clientCode.indexOf('async function cloudLoad(',saveStart);
+  const saveFunction=clientCode.slice(saveStart,saveEnd);
+  assert.ok(saveFunction.indexOf("await api('/save'") < saveFunction.indexOf('refreshLeaderboard()'));
+  assert.match(saveFunction, /cloudSaveRefresh/);
+});
