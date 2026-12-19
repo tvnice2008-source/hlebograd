@@ -3,10 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const clientCode = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
-const scriptMatch = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
-assert.ok(scriptMatch, 'client script must exist');
-const clientCode = scriptMatch[1];
 
 test('client JavaScript parses as a classic browser script', () => {
   assert.doesNotThrow(() => new Function(clientCode));
@@ -82,4 +80,9 @@ test('enterprise storage expands with worker throughput', () => {
 test('advanced warehouse panels are collapsible without removing their controls', () => {
   assert.ok(html.includes('<details class="warehouse-details"><summary>🗺️ Подробная карта складской сети</summary><section class="warehouse-network"'));
   assert.ok(html.includes('<details class="warehouse-details"><summary>🏬 Центральный склад и автопополнение</summary><section class="city-warehouse"'));
+});
+
+test('HTML loads the extracted versioned client and stylesheet', () => {
+  assert.ok(html.includes('/game.js?v=0.34.0'));
+  assert.ok(html.includes('/styles.css?v=0.34.0'));
 });
