@@ -985,7 +985,45 @@ async function api(path,options={}){const res=await fetch(API+path,{...options,c
 function onlineStatus(text,connected=false){$('onlineStatus').textContent=text;$('onlineBadge').textContent=connected?'В СЕТИ':'НЕ В СЕТИ';$('onlineBadge').className='badge '+(connected?'online-connected':'online-offline')}
 function saveProgressVector(x){return [BigInt(String(x?.earned||'0')),BigInt(String(x?.baked||0))+BigInt(String(x?.specialBread||0))+BigInt(String(x?.ryeBread||0))+BigInt(String(x?.sweetBread||0)),BigInt(String(x?.breadSold||0)),BigInt(String(x?.quest||0)),BigInt(String(x?.unlocked?.length||0))]}
 function compareSaveProgress(a,b){const av=saveProgressVector(a),bv=saveProgressVector(b);for(let i=0;i<av.length;i++){if(av[i]>bv[i])return 1;if(av[i]<bv[i])return -1}return 0}
-async function syncCloudAfterLogin(){if(!onlineUser)return;if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}const hint=$('cloudHint');hint.textContent='Проверяем облачное сохранение…';try{const data=await api('/save');if(!data.save){await api('/save',{method:'POST',body:JSON.stringify({save:JSON.stringify(s)})});hint.textContent='Это первое облачное сохранение · загружен текущий прогресс.';return}const cloud=JSON.parse(data.save);if(!cloud||typeof cloud!=='object')throw new Error('Облачное сохранение повреждено');const comparison=compareSaveProgress(cloud,s);if(comparison>0){s=normalise(cloud);s.name=onlineUser;$('nickname').value=onlineUser;persist();hint.textContent='Загружен более продвинутый облачный прогресс · '+new Date().toLocaleTimeString();toast('☁️ Восстановлен твой прогресс из облака.')}else if(comparison<0){await api('/save',{method:'POST',body:JSON.stringify({save:JSON.stringify(s)})});hint.textContent='Локальный прогресс новее · облачная копия обновлена.'}else{hint.textContent='Локальный и облачный прогресс совпадают.'}}catch(error){hint.textContent='Не удалось сверить облако: '+error.message}}
+async function syncCloudAfterLogin(){
+ if(!onlineUser)return;
+ if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}
+ const hint=$('cloudHint'),localPending=Math.max(0,Number(s.pendingScoreSales)||0);
+ hint.textContent='Проверяем облачное сохранение…';
+ try{
+  const data=await api('/save');
+  if(!data.save){
+   await api('/save',{method:'POST',body:JSON.stringify({save:JSON.stringify(s)})});
+   hint.textContent='Это первое облачное сохранение · загружен текущий прогресс.';
+   return
+  }
+  const cloud=JSON.parse(data.save);
+  if(!cloud||typeof cloud!=='object')throw new Error('Облачное сохранение повреждено');
+  const cloudPending=Math.max(0,Number(cloud.pendingScoreSales)||0);
+  const pending=Math.max(localPending,cloudPending);
+  const comparison=compareSaveProgress(cloud,s);
+  if(comparison>0){
+   s=normalise(cloud);
+   s.pendingScoreSales=pending;
+   s.name=onlineUser;
+   $('nickname').value=onlineUser;
+   persist();
+   hint.textContent='Загружен более продвинутый облачный прогресс · '+new Date().toLocaleTimeString();
+   toast('☁️ Восстановлен твой прогресс из облака.')
+  }else if(comparison<0){
+   s.pendingScoreSales=pending;
+   await api('/save',{method:'POST',body:JSON.stringify({save:JSON.stringify(s)})});
+   hint.textContent='Локальный прогресс новее · облачная копия обновлена.'
+  }else if(pending!==cloudPending){
+   s.pendingScoreSales=pending;
+   persist();
+   await api('/save',{method:'POST',body:JSON.stringify({save:JSON.stringify(s)})});
+   hint.textContent='Прогресс совпадает · очередь продаж объединена.'
+  }else{
+   hint.textContent='Локальный и облачный прогресс совпадают.'
+  }
+ }catch(error){hint.textContent='Не удалось сверить облако: '+error.message}
+}
 function showAccount(user){onlineUser=user.username;s.name=user.username;$('nickname').value=user.username;mark();$('authCard').classList.add('hidden');$('accountCard').classList.remove('hidden');$('onlinePlayerName').textContent=user.username;onlineStatus('Аккаунт подключён: '+user.username,true);persist();refreshLeaderboard();syncCloudAfterLogin().finally(()=>{flushLeaderboardSales();scheduleCloudSync()});if(activePlace)connectOnlineRoom(activePlace)}
 function showGuest(){onlineUser=null;$('authCard').classList.remove('hidden');$('accountCard').classList.add('hidden');onlineStatus('Офлайн-режим · подключи аккаунт, чтобы увидеть других игроков');disconnectOnlineRoom()}
 async function auth(mode){const username=$('onlineUser').value.trim(),password=$('onlinePass').value;if(!username||!password){toast('Введи имя и пароль.');return}if(mode==='register'){const error=nicknameError(username);if(error){toast(error);return}}try{const data=await api('/'+mode,{method:'POST',body:JSON.stringify({username,password})});showAccount(data.user);$('onlinePass').value='';toast(mode==='register'?'Аккаунт создан!':'С возвращением, '+data.user.username+'!')}catch(e){toast(e.message)}}
