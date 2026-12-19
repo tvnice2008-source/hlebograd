@@ -350,7 +350,7 @@ n.enterpriseWarehouses={
  bakery:{flour:Math.max(0,Math.min(1000000000,Math.floor(Number(wh0.bakery?.flour??Math.max(0,n.flour-n.freightStock.flour))||0)))},
  cheese:{milk:Math.max(0,Math.min(1000000000,Math.floor(Number(wh0.cheese?.milk??Math.max(0,n.milk-n.freightStock.milk))||0)))}
 };
-n.freightShipments=Array.isArray(n.freightShipments)?n.freightShipments.slice(0,8).map((v,i)=>({id:Math.max(1,Math.floor(Number(v?.id)||i+1)),route:v?.route==='farmCheese'?'farmCheese':'millBakery',amount:Math.max(0,Math.min(1000000000,Math.floor(Number(v?.amount)||0))),arriveAt:Math.max(0,Math.min(1e12,Math.floor(Number(v?.arriveAt)||0))),fee:safeMoney(v?.fee),automatic:!!v?.automatic})).filter(v=>v.amount>0):[];n.freightNextId=Math.max(1,Math.min(1000000000,Math.floor(Number(n.freightNextId)||1)),...n.freightShipments.map(v=>v.id+1));n.freightTrips=Math.max(0,Math.min(1000000000,Math.floor(Number(n.freightTrips)||0)));n.freightSpent=safeMoney(n.freightSpent);const wm=Number(n.worldMinutes??540);n.worldMinutes=Number.isFinite(wm)?Math.max(0,Math.min(1e12,Math.floor(wm))):540;n.freightAuto=normaliseFreightAuto(n.freightAuto,n.worldMinutes);const wd=Number(n.waitCountDay??-1);n.waitCountDay=Number.isFinite(wd)?Math.floor(wd):-1;n.waitCount=Math.max(0,Math.min(3,Math.floor(Number(n.waitCount)||0)));  n.nightBakerTradeDay=Number.isFinite(Number(n.nightBakerTradeDay))?Math.floor(Number(n.nightBakerTradeDay)):-1;n.nightTrades=Math.max(0,Math.min(1e9,Math.floor(Number(n.nightTrades)||0))); n.name=String(n.name||'Гость').replace(/[<>]/g,'').slice(0,18)||'Гость';n.unlocked=Array.isArray(n.unlocked)?[...new Set(n.unlocked.filter(v=>['bakery','market','library','mill','station','farm','cheese'].includes(v)))]:['bakery'];if(!n.unlocked.includes('bakery'))n.unlocked.unshift('bakery');for(const k of ['baked','royalBaked','specialBread','secrets','quest','oven','mill','marketDeals','libraryStudy','dailyDone','dailyProgress','wheat','flour','dough','bread','rye','ryeFlour','ryeDough','ryeBread','ryeBaked','ryeBreadSold','milk','butter','sugar','sweetDough','sweetBread','sweetBaked','sweetBreadSold','cheese','cheeseMade','cheeseSold','farmLevel','cheeseLevel','totalSessions','breadSold','dealsCompleted','trainTrips','trainFinds'])n[k]=Math.max(0,Math.min(1000000000,Math.floor(Number(n[k])||0)));const farmLast=Number(n.farmLastCollect);n.farmLastCollect=Number.isFinite(farmLast)?Math.max(-1e12,Math.min(1e12,Math.floor(farmLast))):-180;n.achievements=Array.isArray(n.achievements)?[...new Set(n.achievements.filter(v=>Number.isInteger(v)&&v>=0&&v<100))]:[];n.autoMiller=!!n.autoMiller;n.autoBaker=!!n.autoBaker;n.autoFarmer=!!n.autoFarmer;n.autoCheesemaker=!!n.autoCheesemaker;for(const [key,flag] of [['millerWorkerLevel','autoMiller'],['bakerWorkerLevel','autoBaker'],['farmerWorkerLevel','autoFarmer'],['cheesemakerWorkerLevel','autoCheesemaker']]){n[key]=Math.max(0,Math.min(20,Math.floor(Number(n[key])||0)));if(n[flag]&&n[key]===0)n[key]=1;if(!n[flag])n[key]=0}n.farmWorkerProgress=Math.max(0,Math.min(2,Math.floor(Number(n.farmWorkerProgress)||0)));const automationAt=Number(n.lastAutomationAt);n.lastAutomationAt=Number.isFinite(automationAt)&&automationAt>0?Math.min(Date.now(),automationAt):Date.now();n.secretFlags=Array.isArray(n.secretFlags)?[...new Set(n.secretFlags.filter(v=>['tree','book','basement','station','legacy'].includes(v)))]:[];if(n.secretFound&&!n.secretFlags.length)n.secretFlags.push('legacy');n.dailyClaimed=!!n.dailyClaimed;n.treasure=!!n.treasure;
+n.freightShipments=Array.isArray(n.freightShipments)?n.freightShipments.slice(0,8).map((v,i)=>({id:Math.max(1,Math.floor(Number(v?.id)||i+1)),route:v?.route==='farmCheese'?'farmCheese':'millBakery',amount:Math.max(0,Math.min(1000000000,Math.floor(Number(v?.amount)||0))),arriveAt:Math.max(0,Math.min(1e12,Math.floor(Number(v?.arriveAt)||0))),fee:safeMoney(v?.fee),automatic:!!v?.automatic})).filter(v=>v.amount>0):[];n.freightNextId=Math.max(1,Math.min(1000000000,Math.floor(Number(n.freightNextId)||1)),...n.freightShipments.map(v=>v.id+1));n.freightTrips=Math.max(0,Math.min(1000000000,Math.floor(Number(n.freightTrips)||0)));n.freightSpent=safeMoney(n.freightSpent);const wm=Number(n.worldMinutes??540);n.worldMinutes=Number.isFinite(wm)?Math.max(0,Math.min(1e12,Math.floor(wm))):540;n.freightAuto=normaliseFreightAuto(n.freightAuto,n.worldMinutes);const wd=Number(n.waitCountDay??-1);n.waitCountDay=Number.isFinite(wd)?Math.floor(wd):-1;n.waitCount=Math.max(0,Math.min(3,Math.floor(Number(n.waitCount)||0)));  n.nightBakerTradeDay=Number.isFinite(Number(n.nightBakerTradeDay))?Math.floor(Number(n.nightBakerTradeDay)):-1;n.nightTrades=Math.max(0,Math.min(1e9,Math.floor(Number(n.nightTrades)||0))); n.name=String(n.name||'Гость').replace(/[<>]/g,'').slice(0,18)||'Гость';n.unlocked=Array.isArray(n.unlocked)?[...new Set(n.unlocked.filter(v=>['bakery','market','library','mill','station','farm','cheese'].includes(v)))]:['bakery'];if(!n.unlocked.includes('bakery'))n.unlocked.unshift('bakery');for(const k of ['baked','royalBaked','specialBread','secrets','quest','oven','mill','marketDeals','libraryStudy','dailyDone','dailyProgress','wheat','flour','dough','bread','rye','ryeFlour','ryeDough','ryeBread','ryeBaked','ryeBreadSold','milk','butter','sugar','sweetDough','sweetBread','sweetBaked','sweetBreadSold','cheese','cheeseMade','cheeseSold','farmLevel','cheeseLevel','totalSessions','breadSold','dealsCompleted','trainTrips','trainFinds'])n[k]=Math.max(0,Math.min(1000000000,Math.floor(Number(n[k])||0)));const farmLast=Number(n.farmLastCollect);n.farmLastCollect=Number.isFinite(farmLast)?Math.max(-1e12,Math.min(1e12,Math.floor(farmLast))):-180;n.achievements=Array.isArray(n.achievements)?[...new Set(n.achievements.filter(v=>Number.isInteger(v)&&v>=0&&v<200))]:[];n.autoMiller=!!n.autoMiller;n.autoBaker=!!n.autoBaker;n.autoFarmer=!!n.autoFarmer;n.autoCheesemaker=!!n.autoCheesemaker;for(const [key,flag] of [['millerWorkerLevel','autoMiller'],['bakerWorkerLevel','autoBaker'],['farmerWorkerLevel','autoFarmer'],['cheesemakerWorkerLevel','autoCheesemaker']]){n[key]=Math.max(0,Math.min(20,Math.floor(Number(n[key])||0)));if(n[flag]&&n[key]===0)n[key]=1;if(!n[flag])n[key]=0}n.farmWorkerProgress=Math.max(0,Math.min(2,Math.floor(Number(n.farmWorkerProgress)||0)));const automationAt=Number(n.lastAutomationAt);n.lastAutomationAt=Number.isFinite(automationAt)&&automationAt>0?Math.min(Date.now(),automationAt):Date.now();n.secretFlags=Array.isArray(n.secretFlags)?[...new Set(n.secretFlags.filter(v=>['tree','book','basement','station','legacy'].includes(v)))]:[];if(n.secretFound&&!n.secretFlags.length)n.secretFlags.push('legacy');n.dailyClaimed=!!n.dailyClaimed;n.treasure=!!n.treasure;
 n.roomSecrets=Array.isArray(n.roomSecrets)?[...new Set(n.roomSecrets.filter(v=>['librarywall','bakeryloft','millcave'].includes(v)))]:[];n.secretFound=n.secretFlags.length>0||n.roomSecrets.length>0;n.secrets=n.secretFlags.filter(v=>v!=='legacy').length+n.roomSecrets.length;n.questRewardClaimed=!!n.questRewardClaimed;if(n.quest>=10&&!Object.prototype.hasOwnProperty.call(x,'questRewardClaimed'))n.questRewardClaimed=true;
 n.roomsVisited=Array.isArray(n.roomsVisited)?[...new Set(n.roomsVisited.filter(v=>['bakery','market','library','mill','station','farm','cheese','cellar'].includes(v)))]:[];
 n.npcQuests=n.npcQuests&&typeof n.npcQuests==='object'?{baker:0,merchant:0,librarian:0,...n.npcQuests}: {baker:0,merchant:0,librarian:0};for(const k of ['baker','merchant','librarian'])n.npcQuests[k]=Math.max(0,Math.min(3,Math.floor(Number(n.npcQuests[k])||0)));
@@ -898,6 +898,73 @@ const achievements=[['🥐','Первая корочка','Испеки перв
 ['⚙️','Праздник мельника','Смолоть зерно в День мельника.',()=>!!s.secretEvents?.millerDay,true,45000,'Следи за городским календарём и не пропускай особые дни.'],
 ['🌧️','Дождь не помеха','Смолоть зерно во время дождя.',()=>!!s.secretEvents?.rainGrinding,true,35000,'Даже непогода может помочь хорошему мельнику.'],
 ['❄️','Снежная наценка','Продать хлеб или выпечку во время снегопада.',()=>!!s.secretEvents?.snowSale,true,40000,'Зимой горожане особенно ценят горячую выпечку.']];
+
+// Дополнительная сотня достижений. Условия основаны на сохранённых показателях,
+// поэтому проверка при запуске открывает награды и для старых сохранений.
+function addNewAchievementSeries(icon,names,thresholds,measure,description,big=false){
+ names.forEach((name,i)=>{
+  const threshold=thresholds[i];
+  achievements.push([icon,name,description(threshold),()=>big?B(measure())>=BigInt(threshold):Number(measure())>=Number(threshold)]);
+ });
+}
+addNewAchievementSeries('🥐',
+ ['Десяток из печи','Две дюжины корочек','Хлебный марафон','Печь не остывает','Пять тысяч ароматов','Хлебная лавина','Пекарный квартал','Город из буханок','Империя корочки','Бесконечная выпечка'],
+ [10,25,250,500,2500,5000,10000,25000,50000,100000],()=>s.baked,n=>'Испечь '+Number(n).toLocaleString('ru-RU')+' буханок за всё время.');
+addNewAchievementSeries('🪙',
+ ['Первые покупатели','Уличный торговец','Свой прилавок','Рынок проснулся','Торговый поток','Удачный сезон','Хозяин площади','Король прилавков','Хлебный экспорт','Торговая легенда'],
+ [25,50,250,500,1000,2500,5000,10000,25000,50000],()=>s.breadSold,n=>'Продать '+Number(n).toLocaleString('ru-RU')+' буханок.');
+addNewAchievementSeries('💰',
+ ['Кошелёк торговца','Запасливый булочник','Первая большая касса','Капитал на развитие','Богатый квартал','Деньги любят хлеб','Золотой баланс','Имперская казна','Состояние династии','Экономика галактики'],
+ ['10000','50000','100000','500000','10000000','100000000','10000000000','100000000000','1000000000000','10000000000000'],()=>s.earned,n=>'Заработать '+BigInt(n).toLocaleString('ru-RU')+' крошек за всё время.',true);
+addNewAchievementSeries('📦',
+ ['Контрактный мастер','Оптовый клиент','Сделка за сделкой','Большой опт','Торговая улица','Склад контрактов','Рыночный магнат','Поставщик региона','Главный подрядчик','Легенда оптовой торговли'],
+ [25,50,250,500,1000,2500,5000,10000,25000,50000],()=>s.dealsCompleted,n=>'Выполнить '+Number(n).toLocaleString('ru-RU')+' рыночных контрактов.');
+addNewAchievementSeries('🚂',
+ ['Поездка за город','Постоянный пассажир','Сто маршрутов','Железнодорожный магнат','Поезд без остановок','Стальные рельсы','Экспресс Хлебограда','Мастер расписания','Страна за окном','Повелитель железных дорог'],
+ [25,100,250,500,1000,2000,5000,10000,25000,50000],()=>s.trainTrips,n=>'Завершить '+Number(n).toLocaleString('ru-RU')+' экспедиций.');
+addNewAchievementSeries('🌾',
+ ['Ржаная десятка','Ржаной запас','Ржаная смена','Ржаной мастер','Ржаная артель'],
+ [10,25,50,100,250],()=>s.ryeBaked,n=>'Испечь '+Number(n).toLocaleString('ru-RU')+' ржаных буханок.');
+addNewAchievementSeries('🥖',
+ ['Ржаной прилавок','Ржаной караван','Ржаный экспортёр','Ржаная торговая сеть','Хозяин ржаного рынка'],
+ [50,100,250,500,1000],()=>s.ryeBreadSold,n=>'Продать '+Number(n).toLocaleString('ru-RU')+' ржаных буханок.');
+addNewAchievementSeries('🍯',
+ ['Сладкая десятка','Сладкий запас','Сладкая смена','Кондитер-любитель','Сладкая артель'],
+ [10,25,50,100,250],()=>s.sweetBaked,n=>'Испечь '+Number(n).toLocaleString('ru-RU')+' сладких булочек.');
+addNewAchievementSeries('🧁',
+ ['Сладкий прилавок','Сахарный поток','Кондитерский цех','Империя булочек','Король десертов'],
+ [50,100,250,500,1000],()=>s.sweetBreadSold,n=>'Продать '+Number(n).toLocaleString('ru-RU')+' сладких булочек.');
+addNewAchievementSeries('🧀',
+ ['Первая сырная партия','Сырный запас','Сырная смена','Мастер формы','Сырная артель II'],
+ [10,25,50,100,250],()=>s.cheeseMade,n=>'Сварить '+Number(n).toLocaleString('ru-RU')+' головок сыра.');
+addNewAchievementSeries('🧀',
+ ['Сырный прилавок II','Сырный экспорт II','Сырная фабрика','Молочная держава','Император сыра'],
+ [25,50,100,250,500],()=>s.cheeseSold,n=>'Продать '+Number(n).toLocaleString('ru-RU')+' головок сыра.');
+[
+ ['🪨','Мельник десятого уровня',()=>s.millerWorkerLevel>=10,'Прокачать мельника до 10-го уровня.'],
+ ['⚙️','Мельник пятнадцатого уровня',()=>s.millerWorkerLevel>=15,'Прокачать мельника до 15-го уровня.'],
+ ['🌾','Мельник двадцатого уровня',()=>s.millerWorkerLevel>=20,'Прокачать мельника до 20-го уровня.'],
+ ['👩‍🍳','Пекарь десятого уровня',()=>s.bakerWorkerLevel>=10,'Прокачать пекаря до 10-го уровня.'],
+ ['🔥','Пекарь пятнадцатого уровня',()=>s.bakerWorkerLevel>=15,'Прокачать пекаря до 15-го уровня.'],
+ ['🥖','Пекарь двадцатого уровня',()=>s.bakerWorkerLevel>=20,'Прокачать пекаря до 20-го уровня.'],
+ ['🐄','Фермер десятого уровня',()=>s.farmerWorkerLevel>=10,'Прокачать фермера до 10-го уровня.'],
+ ['🚜','Фермер двадцатого уровня',()=>s.farmerWorkerLevel>=20,'Прокачать фермера до 20-го уровня.'],
+ ['🧀','Сыровар десятого уровня',()=>s.cheesemakerWorkerLevel>=10,'Прокачать сыровара до 10-го уровня.'],
+ ['🏅','Совет четырёх мастеров',()=>[s.millerWorkerLevel,s.bakerWorkerLevel,s.farmerWorkerLevel,s.cheesemakerWorkerLevel].every(v=>v>=15),'Прокачать всех четырёх работников до 15-го уровня.']
+].forEach(([icon,name,condition,desc])=>achievements.push([icon,name,desc,condition]));
+[
+ ['🚛','Десять грузов',()=>s.freightTrips>=10,'Получить 10 доставок между предприятиями.'],
+ ['📦','Четверть сотни грузов',()=>s.freightTrips>=25,'Получить 25 доставок между предприятиями.'],
+ ['🚚','Грузовой поток',()=>s.freightTrips>=75,'Получить 75 доставок между предприятиями.'],
+ ['🏭','Сто пятьдесят поставок',()=>s.freightTrips>=150,'Получить 150 доставок между предприятиями.'],
+ ['🚢','Триста рейсов',()=>s.freightTrips>=300,'Получить 300 доставок между предприятиями.'],
+ ['🏗️','Складской район',()=>s.cityWarehouseLevel>=5,'Улучшить городской склад до 5-го уровня.'],
+ ['🏢','Мегасклад',()=>s.cityWarehouseLevel>=10,'Улучшить городской склад до 10-го уровня.'],
+ ['📈','Десять тысяч изделий',()=>Object.values(s.enterprises||{}).reduce((a,e)=>a+Number(e.produced||0),0)>=10000,'Произвести 10 000 единиц продукции на предприятиях.'],
+ ['💹','Сто тысяч изделий',()=>Object.values(s.enterprises||{}).reduce((a,e)=>a+Number(e.produced||0),0)>=100000,'Произвести 100 000 единиц продукции на предприятиях.'],
+ ['🏦','Миллионная выручка цехов',()=>Object.values(s.enterprises||{}).reduce((a,e)=>a+B(e.revenue||'0'),0n)>=1000000n,'Получить 1 миллион крошек выручки на предприятиях.']
+].forEach(([icon,name,condition,desc])=>achievements.push([icon,name,desc,condition]));
+
 function checkAchievements(){
  const got=[];
  let changed=true,passes=0,totalReward=0n;
