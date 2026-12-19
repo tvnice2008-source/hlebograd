@@ -138,3 +138,7 @@ test('modal focus is restored and keyboard focus is trapped in the topmost dialo
   assert.match(clientCode, /if\(e\.key!=='Tab'\)return/);
   assert.match(clientCode, /if\(e\.key==='Escape'\)\{if\(\$\('infoModal'\)\.classList\.contains\('show'\)\)closeInfo\(\)/);
 });
+
+test('world clock is marked dirty at each in-game hour so it survives reloads', () => {
+  assert.match(clientCode, /s\.worldMinutes%60===0\)mark\(\)/);
+});
