@@ -210,7 +210,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
       try { return await handleApi(request, env); }
-      catch (error) { return json({ error: 'Внутренняя ошибка сервера. Проверь D1 и журналы Worker.', detail: env.ENVIRONMENT === 'development' ? String(error?.stack || error) : undefined }, 500); }
+      catch (error) { console.error('Hlebograd API failure', { path: url.pathname, message: String(error?.message || error), stack: String(error?.stack || '') }); return json({ error: 'Внутренняя ошибка сервера. Проверь D1 и журналы Worker.', detail: env.ENVIRONMENT === 'development' ? String(error?.stack || error) : undefined }, 500); }
     }
     return env.ASSETS.fetch(request);
   }
