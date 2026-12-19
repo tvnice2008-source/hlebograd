@@ -86,3 +86,9 @@ test('HTML loads the extracted versioned client and stylesheet', () => {
   assert.ok(html.includes('/game.js?v=0.34.0'));
   assert.ok(html.includes('/styles.css?v=0.34.0'));
 });
+
+test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
+  assert.match(clientCode, /roomRenderHour/);
+  assert.match(clientCode, /hourKey!==roomRenderHour/);
+  assert.match(clientCode, /\|\|dirty/);
+});
