@@ -80,6 +80,6 @@ test('enterprise storage expands with worker throughput', () => {
 });
 
 test('advanced warehouse panels are collapsible without removing their controls', () => {
-  assert.match(html, /<details class="warehouse-details"><summary>🗺️ Подробная карта складской сети<\\/summary><section class="warehouse-network"/);
-  assert.match(html, /<details class="warehouse-details"><summary>🏬 Центральный склад и автопополнение<\\/summary><section class="city-warehouse"/);
+  assert.ok(html.includes('<details class="warehouse-details"><summary>🗺️ Подробная карта складской сети</summary><section class="warehouse-network"'));
+  assert.ok(html.includes('<details class="warehouse-details"><summary>🏬 Центральный склад и автопополнение</summary><section class="city-warehouse"'));
 });
