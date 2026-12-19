@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Hlebograd map asset build 0.11.1 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 680" role="img" aria-label="Иллюстрированная карта старого города Хлебоград">
 <defs>
  <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#b8c58d"/><stop offset=".5" stop-color="#aab982"/><stop offset="1" stop-color="#8fa876"/></linearGradient>
