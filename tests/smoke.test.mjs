@@ -144,3 +144,13 @@ test('modal focus is restored and keyboard focus is trapped in the topmost dialo
 test('world clock is marked dirty at each in-game hour so it survives reloads', () => {
   assert.match(clientCode, /s\.worldMinutes%60===0\)mark\(\)/);
 });
+
+test('leaderboard increments are atomic and protected by a per-IP rate limit', () => {
+  const scoreStart=worker.indexOf("if (path === '/api/score'");
+  const scoreEnd=worker.indexOf("if (path === '/api/save' && request.method === 'GET')",scoreStart);
+  const scoreRoute=worker.slice(scoreStart,scoreEnd);
+  assert.match(scoreRoute, /rateLimited\(request, env, 'score-ip', 30, 60 \* 1000\)/);
+  assert.match(scoreRoute, /ON CONFLICT\(user_id\) DO UPDATE SET/);
+  assert.match(scoreRoute, /WHERE excluded\.updated_at - scores\.updated_at >= 2500/);
+  assert.match(scoreRoute, /RETURNING CAST\(score AS TEXT\) AS score/);
+});
