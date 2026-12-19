@@ -165,3 +165,9 @@ test('task journal includes first-bread instructions and direct navigation', () 
   assert.match(clientCode, /Подойди к столу и замеси тесто из 2 муки/);
   assert.match(clientCode, /if\(current\.place\)\{closeInfo\(\);open\(current\.place\)\}/);
 });
+
+test('source-list secret bread is a distinct ultra-rare collection item', () => {
+  assert.match(clientCode, /breadCollectionItems\.push\(\{name:'Ты особенный',rank:'Секретная'\}\)/);
+  assert.match(clientCode, /'Секретная':0\.01/);
+  assert.match(clientCode, /function collectionTotalTypes\(\)\{return breadCollectionItems\.length\+1\}/);
+});
