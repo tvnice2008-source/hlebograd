@@ -124,3 +124,17 @@ test('collection distinguishes unique variants from repeated drops', () => {
   assert.match(clientCode, /function collectionTotalTypes\(\)/);
   assert.match(clientCode, /всего выпадений:/);
 });
+
+test('both modal dialogs expose accessible names and close labels', () => {
+  assert.ok(html.includes('id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle"'));
+  assert.ok(html.includes('id="infoClose" aria-label="Закрыть"'));
+  assert.ok(html.includes('id="modal" role="dialog" aria-modal="true" aria-labelledby="roomTitle"'));
+});
+
+test('modal focus is restored and keyboard focus is trapped in the topmost dialog', () => {
+  assert.match(clientCode, /function showAccessibleModal\(modal,kind\)/);
+  assert.match(clientCode, /function hideAccessibleModal\(modal,kind\)/);
+  assert.match(clientCode, /const shown=\[\.\.\.document\.querySelectorAll\('\.modal\.show'\)\]/);
+  assert.match(clientCode, /if\(e\.key!=='Tab'\)return/);
+  assert.match(clientCode, /if\(e\.key==='Escape'\)\{if\(\$\('infoModal'\)\.classList\.contains\('show'\)\)closeInfo\(\)/);
+});
