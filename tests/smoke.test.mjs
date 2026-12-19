@@ -73,7 +73,9 @@ test('bread collection can be searched and filtered by rarity', () => {
 });
 
 test('enterprise storage expands with worker throughput', () => {
-  assert.match(clientCode, /1000\+power\*4/);
+  assert.match(clientCode, /function enterpriseWorkerCapacity\(id,batches\)/);
+  assert.match(clientCode, /enterpriseWorkerOutputUnits\(id\)/);
+  assert.match(clientCode, /enterpriseWorkerCapacity\(id,power\)/);
   assert.match(clientCode, /склад '\+compact\(currentCap\)/);
 });
 
