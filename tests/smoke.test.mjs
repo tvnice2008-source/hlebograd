@@ -154,3 +154,7 @@ test('leaderboard increments are atomic and protected by a per-IP rate limit', (
   assert.match(scoreRoute, /WHERE excluded\.updated_at - scores\.updated_at >= 2500/);
   assert.match(scoreRoute, /RETURNING CAST\(score AS TEXT\) AS score/);
 });
+
+test('achievement scans are skipped on unchanged lightweight ticks', () => {
+  assert.match(clientCode, /if\(!tickOnly\|\|progressionChanged\)safe\('достижения',checkAchievements\)/);
+});
