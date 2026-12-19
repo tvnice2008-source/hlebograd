@@ -163,6 +163,7 @@ body{padding-bottom:100px}
 .collection-list{max-height:55vh}.collection-item{background:#102019;border-color:#ffffff12;border-radius:11px;padding:10px}.collection-item b{font-size:12px}.collection-item span{font-size:10px}
 @media(max-width:520px){.wrap{padding:9px;padding-bottom:145px}.top{padding:10px 11px}.map{min-height:490px}.building{min-height:78px;width:86px}.building .emoji{font-size:28px}.building strong{font-size:10px}.building small{font-size:8px}.bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);width:calc(100% - 18px);gap:4px;padding:6px}.bottom-nav button{font-size:10px;line-height:1.15;padding:8px 2px;min-height:35px}.intro{gap:10px}.room{max-height:92dvh}.wheel-cost{align-items:flex-start;flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){.bread-wheel-disc.spinning,.bread-wheel-result{animation:none!important}}
+.achievement-tools{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px;margin:10px 0}.achievement-tools input,.achievement-tools select{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#17271f;color:var(--cream)}.achievement-tools select{cursor:pointer}@media(max-width:440px){.achievement-tools{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main class="wrap">
@@ -1103,14 +1104,29 @@ function checkAchievements(){
  }
 }
 function showAchievements(){
- const html='<div class="notice">Открыто: '+s.achievements.length+' из '+achievements.length+'. Полученные достижения сохраняются навсегда. Секретные достижения скрывают название и условие, но оставляют небольшую подсказку.</div>'+
- achievements.map(([ico,name,desc,fn,isSecret,reward,hint],i)=>{
-  const earned=s.achievements.includes(i),hidden=isSecret&&!earned;
-  const title=hidden?'???':name;
-  const detail=hidden?'🔎 Подсказка: '+(hint||'Исследуй город и пробуй необычные действия.'):' '+desc+' · '+(earned?'Получено':'Не получено')+(isSecret&&reward?' · награда '+compact(reward)+' крошек':'');
-  return '<div class="achievement '+(earned?'':'locked')+'"><span class="ico">'+(hidden?'❔':ico)+'</span><div><b>'+title+'</b><small>'+detail+'</small></div></div>';
- }).join('');
- info('🏅 Достижения',html);
+ const tools='<div class="achievement-tools"><input id="achievementSearch" type="search" placeholder="🔎 Найти достижение" aria-label="Поиск достижений"><select id="achievementFilter" aria-label="Фильтр достижений"><option value="all">Все достижения</option><option value="earned">Полученные</option><option value="locked">Не полученные</option><option value="secret">Секретные</option></select></div><div class="tiny" id="achievementFilterCount"></div><div id="achievementList"></div>';
+ info('🏅 Достижения', '<div class="notice">Открыто: '+s.achievements.length+' из '+achievements.length+'. Полученные достижения сохраняются навсегда. Названия и условия секретных достижений скрыты до получения.</div>'+tools);
+ const search=$('achievementSearch'),filter=$('achievementFilter'),list=$('achievementList'),count=$('achievementFilterCount');
+ const draw=()=>{
+  const query=search.value.trim().toLocaleLowerCase('ru-RU'),mode=filter.value;
+  const visible=achievements.map((entry,i)=>({entry,i,earned:s.achievements.includes(i),secret:entry[4]===true})).filter(item=>{
+   if(mode==='earned'&&!item.earned)return false;
+   if(mode==='locked'&&item.earned)return false;
+   if(mode==='secret'&&!item.secret)return false;
+   if(!query)return true;
+   const [ico,name,desc,condition,isSecret,reward,hint]=item.entry;
+   const text=item.secret&&!item.earned?(hint||'секретное достижение'):name+' '+desc;
+   return text.toLocaleLowerCase('ru-RU').includes(query)
+  });
+  count.textContent='Показано: '+visible.length+' из '+achievements.length;
+  list.innerHTML=visible.length?visible.map(({entry,i,earned,secret})=>{
+   const [ico,name,desc,fn,isSecret,reward,hint]=entry,hidden=secret&&!earned;
+   const title=hidden?'???':name;
+   const detail=hidden?'🔎 Подсказка: '+(hint||'Исследуй город и пробуй необычные действия.'):' '+desc+' · '+(earned?'Получено':'Не получено')+(secret&&reward?' · награда '+compact(reward)+' крошек':'');
+   return '<div class="achievement '+(earned?'':'locked')+'"><span class="ico">'+(hidden?'❔':ico)+'</span><div><b>'+escapeBreadText(title)+'</b><small>'+escapeBreadText(detail)+'</small></div></div>'
+  }).join(''):'<div class="notice">Ничего не найдено. Измени запрос или фильтр.</div>'
+ };
+ search.addEventListener('input',draw);filter.addEventListener('change',draw);draw()
 }
 function settings(){info('⚙️ Сохранение и данные',`<p class="tiny">Игра сохраняется в памяти этого браузера. Экспортируй резервную копию, если собираешься очистить данные сайта или сменить устройство.</p><div class="actions"><button id="exportSave">⬇️ Экспорт сохранения</button><button class="secondary" id="importSave">⬆️ Импорт сохранения</button><button class="danger" id="resetSave">Сбросить игру</button></div><div class="notice"><label style="display:flex;align-items:center;gap:8px"><input id="collectionToggle" type="checkbox" ${s.collection.enabled?'checked':''}> Включить коллекцию хлебов</label><small>Коллекция хранит найденные варианты и количество выпадений.</small></div><div class="actions"><button id="openBreadCollection" ${s.collection.enabled?'':'disabled'}>📚 Открыть коллекцию (${collectionCount()})</button></div><input id="fileInput" class="hidden" type="file" accept="application/json">`);$('exportSave').onclick=exportSave;$('importSave').onclick=()=>$('fileInput').click();$('fileInput').onchange=importSave;$('resetSave').onclick=resetSave;$('collectionToggle').onchange=e=>{s.collection.enabled=e.target.checked;persist();$('openBreadCollection').disabled=!s.collection.enabled;toast(s.collection.enabled?'Коллекция включена.':'Коллекция скрыта, находки сохранены.')};$('openBreadCollection').onclick=showBreadCollection}
 function exportSave(){const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hlebograd-save.json';a.click();URL.revokeObjectURL(url);toast('Резервная копия сохранена')}
