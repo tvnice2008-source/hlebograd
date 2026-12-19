@@ -118,3 +118,9 @@ test('leaderboard refresh follows successful profile cloud saves', () => {
   assert.ok(saveFunction.indexOf("await api('/save'") < saveFunction.indexOf('refreshLeaderboard()'));
   assert.match(saveFunction, /cloudSaveRefresh/);
 });
+
+test('collection distinguishes unique variants from repeated drops', () => {
+  assert.match(clientCode, /function collectionUniqueCount\(\)/);
+  assert.match(clientCode, /function collectionTotalTypes\(\)/);
+  assert.match(clientCode, /всего выпадений:/);
+});
