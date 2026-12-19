@@ -363,6 +363,7 @@ function nextGoalSnapshot(){
  if(s.farmLevel<1)return goal('Восстанови молочную ферму','Отремонтируй коровник, чтобы корова снова давала молоко.','farm',s.farmLevel,1,s.farmLevel+'/1 уровень','🔨','На ферму');
  const milkReady=Math.max(0,180-(Number(s.worldMinutes)-Number(s.farmLastCollect??-180)));
  if(s.milk<2&&milkReady>0)return goal('Дождись нового удоя','Ферма собирает молоко раз в три игровых часа. Подожди, пока корова отдохнёт.','farm',180-milkReady,180,Math.ceil(milkReady/60)+' игровых ч. осталось','🥛','На ферму');
+ if(s.milk<2)return goal('Собери первое молоко','Подойди к корове и собери молоко. Два кувшина пригодятся для сыроварни.','farm',s.milk,2,s.milk+'/2 молока','🥛','На ферму');
  if(!s.unlocked.includes('cheese'))return goal('Открой сыроварню','Накопи 30 000 крошек, чтобы открыть мастерскую и новый товар для продажи.','market',Number(B(s.crumbs)>30000n?30000n:B(s.crumbs)),30000,compact(s.crumbs)+' / 30 000 крошек','🧀','На рынок');
  if(s.cheeseLevel<1)return goal('Отремонтируй сыроварню','Восстанови котёл и формы, чтобы начать делать сыр из молока.','cheese',s.cheeseLevel,1,s.cheeseLevel+'/1 уровень','🛠️','В сыроварню');
  if(s.cheese<1&&s.milk>=2)return goal('Свари первую головку сыра','Два кувшина молока превращаются в одну головку сыра.','cheese',s.milk,2,s.milk+'/2 молока','🧀','К котлу');
