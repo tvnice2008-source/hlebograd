@@ -224,7 +224,7 @@ export class TownRoom extends DurableObject {
     }
     if (data.type !== 'move') return;
     const x = Number(data.x), y = Number(data.y);
-    const allowed = new Set(['bakery','market','library','mill','station','cellar']);
+    const allowed = new Set(['bakery','market','library','mill','station','farm','cheese','cellar']);
     if (!allowed.has(data.place) || data.place !== p.place || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 8 || y < 0 || y > 6) return;
     p.place = data.place; p.x = x; p.y = y; ws.serializeAttachment(p);
     this.broadcast();
