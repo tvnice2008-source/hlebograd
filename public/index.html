@@ -887,24 +887,29 @@ const achievements=[['🥐','Первая корочка','Испеки перв
 ['⚙️','Механическое сердце','Нанять всех четырёх работников и прокачать каждого до 5-го уровня.',()=>s.autoMiller&&s.autoBaker&&s.autoFarmer&&s.autoCheesemaker&&s.millerWorkerLevel>=5&&s.bakerWorkerLevel>=5&&s.farmerWorkerLevel>=5&&s.cheesemakerWorkerLevel>=5,true,175000]];
 function checkAchievements(){
  const got=[];
- achievements.forEach((entry,i)=>{
-  const [ico,name,desc,fn]=entry;
-  if(fn()&&!s.achievements.includes(i)){
-   s.achievements.push(i);
-   got.push({name,reward:entry[4]===true?B(entry[5]||0):0n});
-  }
- });
- if(got.length){
-  let totalReward=0n;
-  got.forEach(item=>{
-   if(item.reward<=0n)return;
-   s.crumbs=(B(s.crumbs)+item.reward).toString();
-   s.earned=(B(s.earned)+item.reward).toString();
-   if(B(s.crumbs)>=250n)s.capitalReached=true;
-   s.record=(B(s.record)>B(s.crumbs)?s.record:s.crumbs);
-   recordLedger(item.reward,'Достижение: '+item.name);
-   totalReward+=item.reward;
+ let changed=true,passes=0,totalReward=0n;
+ // Repeat until no new achievements appear: a reward may satisfy another threshold.
+ while(changed&&passes++<achievements.length){
+  changed=false;
+  achievements.forEach((entry,i)=>{
+   const [ico,name,desc,condition]=entry;
+   if(!s.achievements.includes(i)&&condition()){
+    s.achievements.push(i);
+    changed=true;
+    const reward=entry[4]===true?B(entry[5]||0):0n;
+    got.push({name,reward});
+    if(reward>0n){
+     s.crumbs=(B(s.crumbs)+reward).toString();
+     s.earned=(B(s.earned)+reward).toString();
+     if(B(s.crumbs)>=250n)s.capitalReached=true;
+     s.record=(B(s.record)>B(s.crumbs)?s.record:s.crumbs);
+     recordLedger(reward,'Достижение: '+name);
+     totalReward+=reward;
+    }
+   }
   });
+ }
+ if(got.length){
   mark();
   const names=got.map(item=>item.name).join(', ');
   const bonus=totalReward>0n?' · бонус +'+compact(totalReward)+' крошек':'';
@@ -1006,6 +1011,8 @@ api('/me').then(d=>{if(d.user)showAccount(d.user);else showGuest()}).catch(()=>{
 const today=dayKey();if(s.lastDaily!==today){s.lastDaily=today;s.marketDeals=0;s.dailyProgress=0;s.dailyClaimed=false;mark()}
 // Restore passive production only after achievements and every game system are initialised.
 catchUpAutomation();
+// Backfill every achievement against the loaded save before the first screen is shown.
+checkAchievements();
 // The world clock advances without granting passive currency.
 render();persist();setInterval(()=>{s.worldMinutes=(Number(s.worldMinutes)||540)+2;runAutomationTick();processAutomaticFreight();completeTrainTrip();renderExplorerIfRoom();render()},1000);setInterval(()=>{if(dirty)persist()},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)persist()});window.addEventListener('pagehide',()=>{if(dirty)persist()});
 })();
