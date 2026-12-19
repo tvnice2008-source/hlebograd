@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
+const scriptMatch = html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i);
+assert.ok(scriptMatch, 'client script must exist');
+const clientCode = scriptMatch[1];
+
+test('client JavaScript parses as a classic browser script', () => {
+  assert.doesNotThrow(() => new Function(clientCode));
+});
+
+test('Cloudflare Worker JavaScript parses after removing platform-only syntax', () => {
+  const portableWorker = worker
+    .replace(/^import\\s+\\{\\s*DurableObject\\s*\\}\\s+from\\s+['"]cloudflare:workers['"];?\\s*/m, '')
+    .replace(/^export class /gm, 'class ')
+    .replace(/^export default /m, 'const __default = ');
+  assert.doesNotThrow(() => new Function(portableWorker));
+});
+
+test('static HTML ids are unique', () => {
+  const main = html.slice(html.indexOf('<main'), html.indexOf('<script'));
+  const ids = [...main.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate static id attributes found');
+});
+
+test('room controls do not intercept typing in fields', () => {
+  assert.match(clientCode, /const target=e\\.target;if\\(target&&\\(\\/INPUT\\|TEXTAREA\\|SELECT\\/\\.test\\(target\\.tagName\\)\\|\\|target\\.isContentEditable\\)\\)return/);
+});
+
+test('one-second clock uses the lightweight render path', () => {
+  assert.match(clientCode, /render\\(true\\)\\},1000\\)/);
+  assert.doesNotMatch(clientCode, /renderExplorerIfRoom\\(\\);render\\(\\)/);
+});
+
+test('all online sale events use the persistent queue', () => {
+  assert.match(clientCode, /function enqueueLeaderboardSale\\(\\)/);
+  assert.equal((clientCode.match(/api\\(['"]\\/score['"]/g) || []).length, 1, 'only the queue sender should call the score endpoint');
+  assert.ok((clientCode.match(/enqueueLeaderboardSale\\(\\)/g) || []).length >= 5, 'manual and automatic sale paths should use the queue');
+});
+
+test('fortune wheel price and reward are persisted transactionally', () => {
+  assert.match(clientCode, /s\\.collection\\.currentPrice/);
+  const wheelStart = clientCode.indexOf('function openBreadWheel');
+  const wheelEnd = clientCode.indexOf('function showBreadCollection', wheelStart);
+  const wheel = clientCode.slice(wheelStart, wheelEnd);
+  assert.ok(wheel.indexOf('s.collection.counts[item.name]=') < wheel.indexOf('setTimeout('), 'reward must be saved before the wheel animation completes');
+});
+
+test('collection can be removed from the public profile', () => {
+  assert.match(clientCode, /clearBreadSelection/);
+  assert.match(clientCode, /s\\.collection\\.selected=null/);
+});
+
+test('farm achievement uses cumulative milk production', () => {
+  assert.match(clientCode, /s\\.enterprises\\?\\.farm\\?\\.produced\\|\\|0/);
+});
+
+test('leaderboard profile includes earned achievement details', () => {
+  assert.match(worker, /achievementIds:\\s*Array\\.isArray\\(save\\.achievements\\)/);
+  assert.match(clientCode, /function publicPlayerProfileHtml\\(p\\)/);
+});
