@@ -62,3 +62,19 @@ test('leaderboard profile includes earned achievement details', () => {
   assert.match(worker, /achievementIds:\s*Array\.isArray\(save\.achievements\)/);
   assert.match(clientCode, /function publicPlayerProfileHtml\(p\)/);
 });
+
+test('achievement list has search and status filters while masking secret names', () => {
+  assert.match(clientCode, /achievementSearch/);
+  assert.match(clientCode, /achievementFilter/);
+  assert.match(clientCode, /const hidden=secret&&!earned/);
+});
+
+test('bread collection can be searched and filtered by rarity', () => {
+  assert.match(clientCode, /collectionSearch/);
+  assert.match(clientCode, /collectionRank/);
+});
+
+test('enterprise storage expands with worker throughput', () => {
+  assert.match(clientCode, /1000\+power\*4/);
+  assert.match(clientCode, /склад '\+compact\(currentCap\)/);
+});
