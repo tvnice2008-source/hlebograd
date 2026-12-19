@@ -148,15 +148,22 @@ async function handleApi(request, env) {
   if (path === '/api/score' && request.method === 'POST') {
     const user = await currentUser(request, env);
     if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
+    if (await rateLimited(request, env, 'score-ip', 30, 60 * 1000)) return json({ error: 'Слишком много запросов рейтинга с этого подключения. Подожди минуту.' }, 429);
     const { event } = await bodyJson(request, 2048);
-    if (event !== 'bread_sale') return json({ error: 'Рейтинг принимает только подтверждённые продажи хлеба.' }, 400);
-    const old = await env.DB.prepare('SELECT score,updated_at FROM scores WHERE user_id=?').bind(user.id).first();
+    if (event !== 'bread_sale') return json({ error: 'Рейтинг принимает только события продажи хлеба.' }, 400);
     const now = Date.now();
-    if (old && now - Number(old.updated_at) < 2500) return json({ error: 'Слишком частые продажи для рейтинга. Подожди пару секунд.' }, 429);
-    const score = (BigInt(old?.score || '0') + 1n).toString();
-    await env.DB.prepare(`INSERT INTO scores (user_id,score,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET score=excluded.score,updated_at=excluded.updated_at`)
-      .bind(user.id, score, now).run();
-    return json({ score });
+    // Atomic upsert: concurrent requests cannot read the same old score and overwrite each other.
+    // The per-user cooldown is evaluated inside the same SQL statement.
+    const row = await env.DB.prepare(`
+      INSERT INTO scores (user_id, score, updated_at) VALUES (?, '1', ?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        score = CAST(scores.score AS INTEGER) + 1,
+        updated_at = excluded.updated_at
+      WHERE excluded.updated_at - scores.updated_at >= 2500
+      RETURNING CAST(score AS TEXT) AS score
+    `).bind(user.id, now).first();
+    if (!row) return json({ error: 'Слишком частые продажи для рейтинга. Подожди пару секунд.' }, 429);
+    return json({ score: String(row.score) });
   }
 
   if (path === '/api/save' && request.method === 'GET') {
