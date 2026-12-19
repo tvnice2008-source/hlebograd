@@ -462,8 +462,8 @@ function renderWarehouseNetwork(){
  const farmMilk=n(s.freightStock?.milk),cheeseMilk=n(warehouseStock('cheese','milk')),milkTransit=n(incomingWarehouseStock('cheese'));
  const rows=[
   {name:'🌾 Пшеница',total:n(s.wheat)+n(s.cityWarehouse?.wheat),places:[['Городской запас',n(s.wheat)],['Центральный резерв',n(s.cityWarehouse?.wheat)]]},
-  {name:'🥣 Мука',total:n(s.flour)+n(s.cityWarehouse?.flour),places:[['Свободно в городе',Math.max(0,n(s.flour)-millFlour-bakeryFlour)],['Мельница · готовая мука',millFlour],['Пекарня · сырьё',bakeryFlour],['В пути к пекарне',flourTransit],['Центральный резерв',n(s.cityWarehouse?.flour)]]},
-  {name:'🥛 Молоко',total:n(s.milk)+n(s.cityWarehouse?.milk),places:[['Свободно в городе',Math.max(0,n(s.milk)-farmMilk-cheeseMilk)],['Ферма · готовое молоко',farmMilk],['Сыроварня · сырьё',cheeseMilk],['В пути к сыроварне',milkTransit],['Центральный резерв',n(s.cityWarehouse?.milk)]]},
+  {name:'🥣 Мука',total:n(s.flour)+n(s.cityWarehouse?.flour)+flourTransit,places:[['Свободно в городе',Math.max(0,n(s.flour)-millFlour-bakeryFlour)],['Мельница · готовая мука',millFlour],['Пекарня · сырьё',bakeryFlour],['В пути к пекарне',flourTransit],['Центральный резерв',n(s.cityWarehouse?.flour)]]},
+  {name:'🥛 Молоко',total:n(s.milk)+n(s.cityWarehouse?.milk)+milkTransit,places:[['Свободно в городе',Math.max(0,n(s.milk)-farmMilk-cheeseMilk)],['Ферма · готовое молоко',farmMilk],['Сыроварня · сырьё',cheeseMilk],['В пути к сыроварне',milkTransit],['Центральный резерв',n(s.cityWarehouse?.milk)]]},
   {name:'🧀 Сыр',total:n(s.cheese),places:[['Сыроварня · готовый продукт',n(s.cheese)]]},
   {name:'🍞 Хлеб',total:n(s.bread),places:[['Пекарня · готовый продукт',n(s.bread)]]},
   {name:'👑 Королевский хлеб',total:n(s.specialBread),places:[['Пекарня · готовый продукт',n(s.specialBread)]]},
