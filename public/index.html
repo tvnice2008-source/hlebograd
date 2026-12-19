@@ -365,10 +365,10 @@ s=load();$('nickname').value=s.name==='Гость'?'':s.name;
 function persist(){try{s.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(s));dirty=false;$('saveStatus').textContent='Сохранено'}catch(e){$('saveStatus').textContent='Ошибка сохранения';toast('Не удалось сохранить игру. Освободи место в браузере.')}render()}
 
 // Локальная команда разработчика: одноразовый подарок в текущем сохранении.
-window.devGiveMillion=function(){
- if(s.devMillionGiftClaimed){toast('Подарок разработчика уже получен в этом сохранении.');return false}
- s.devMillionGiftClaimed=true;
- gain(1000000n,'Подарок разработчика');
+window.devGiveBillion=function(){
+ if(s.devBillionGiftClaimed){toast('Подарок разработчика уже получен в этом сохранении.');return false}
+ s.devBillionGiftClaimed=true;
+ gain(1000000000n,'Подарок разработчика');
  persist();
  if(onlineUser)cloudSave();
  return true;
