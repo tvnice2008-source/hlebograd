@@ -144,7 +144,7 @@ const roomConfigs={
   {x:4,y:2,icon:'🍞',name:'Золотая буханка',act:'treasure'},{x:2,y:4,icon:'🕯️',name:'Свеча',act:'schedule'}]}
 };
 let roomPos={x:4,y:5},moveStamp=0,interactBufferUntil=0,roomFirstVisit=false,roomRenderHour=-1;
-let onlineUser=null,onlineSocket=null,onlinePeers=[],onlineReconnect=null,scoreQueueTimer=null,scoreQueueBusy=false,cloudSyncTimer=null,cloudSaveBusy=false,cloudSaveAgain=false,cloudSaveRefresh=false,cloudUpdatedAt=0,cloudConflict=false;
+let onlineUser=null,onlineSocket=null,onlinePeers=[],onlineReconnect=null,scoreQueueTimer=null,scoreQueueBusy=false,cloudSyncTimer=null,cloudSaveBusy=false,cloudSaveAgain=false,cloudSaveRefresh=false,cloudUpdatedAt=0,cloudConflict=!!s.cloudConflict;
 const API='/api';
 const ROOM_W=9,ROOM_H=7;
 function roomObjectVisible(o){if(o.act==='book'&&s.libraryStudy<2)return false;if(o.secret){if(s.roomSecrets.includes(o.secret))return false;if(o.secret==='librarywall'&&s.libraryStudy<1)return false;if(o.secret==='bakeryloft'&&s.oven<3)return false;if(o.secret==='millcave'&&s.mill<1)return false}if(!o.nightOnly)return true;const m=worldMinuteOfDay();return m>=0&&m<240}
@@ -536,7 +536,7 @@ function renderSupplyChains(){const root=$('supplyChainBoard');if(!root||!s)retu
 function ensureWholesaleDay(){const today=dayKey();if(s.wholesaleDate!==today){s.wholesaleDate=today;s.wholesaleDone={};mark()}}
 const wholesaleOrders={flour:{title:'Мука для трактиров',icon:'🌾',amount:6,stock:()=>warehouseStock('mill','flour'),price:()=>marketPayout(19),enterprise:'mill',unlock:()=>s.mill>0,resource:'мешков муки'},bread:{title:'Хлеб для городских лавок',icon:'🍞',amount:5,stock:()=>s.bread,price:()=>marketPayout(38+s.oven*2),enterprise:'bakery',unlock:()=>s.oven>=2,resource:'буханок'},milk:{title:'Молоко для городской кухни',icon:'🥛',amount:6,stock:()=>warehouseStock('farm','milk'),price:()=>marketPayout(21),enterprise:'farm',unlock:()=>s.farmLevel>0,resource:'кувшинов молока'},cheese:{title:'Сыр для сырной лавки',icon:'🧀',amount:3,stock:()=>s.cheese,price:()=>marketPayout(125+s.cheeseLevel*12),enterprise:'cheese',unlock:()=>s.cheeseLevel>0,resource:'головок сыра'}};
 function renderWholesaleContracts(){const root=$('wholesaleBoard');if(!root)return;ensureWholesaleDay();root.innerHTML='';const done=Object.values(s.wholesaleDone||{}).filter(Boolean).length;$('wholesaleCount').textContent=done+'/4 сегодня';for(const [id,o] of Object.entries(wholesaleOrders)){const card=document.createElement('article');card.className='wholesale-card';const head=document.createElement('div');head.className='wholesale-card-head';const icon=document.createElement('span');icon.textContent=o.icon;icon.className='wholesale-icon';const title=document.createElement('b');title.textContent=o.title;head.append(icon,title);const amount=document.createElement('div');amount.className='wholesale-amount';amount.textContent=o.amount+' '+o.resource;const stock=document.createElement('div');stock.className='tiny';stock.textContent='На складе: '+compact(o.stock());const reward=document.createElement('div');reward.className='wholesale-reward';reward.textContent='Оплата: '+compact(o.price()*BigInt(o.amount))+' крошек';const button=document.createElement('button');button.type='button';const locked=!o.unlock(),finished=!!s.wholesaleDone[id],enough=o.stock()>=o.amount;button.textContent=finished?'✓ Заказ выполнен':locked?'Сначала открой предприятие':enough?'Отгрузить заказ':'Не хватает товара';button.disabled=locked||finished||!enough;button.onclick=()=>fulfillWholesale(id);card.append(head,amount,stock,reward,button);if(finished){const tag=document.createElement('div');tag.className='wholesale-done';tag.textContent='Поставка принята';card.append(tag)}root.append(card)}}
-function fulfillWholesale(id){ensureWholesaleDay();const o=wholesaleOrders[id];if(!o||s.wholesaleDone[id])return;if(!o.unlock()){toast('Сначала открой соответствующее предприятие.');return}if(o.stock()<o.amount){toast('Для поставки нужно '+o.amount+' '+o.resource+'.');return}const total=o.price();const stockKey={flour:'flour',bread:'bread',milk:'milk',cheese:'cheese'}[id];s[stockKey]-=o.amount;if(id==='flour')consumeWarehouseStock('mill','flour',o.amount);if(id==='milk')consumeWarehouseStock('farm','milk',o.amount);enterpriseRevenue(o.enterprise,o.amount,total,'оптовая поставка · '+o.title.toLowerCase());if(id==='bread')s.breadSold=(Number(s.breadSold)||0)+o.amount;if(id==='cheese')s.cheeseSold=(Number(s.cheeseSold)||0)+o.amount;s.wholesaleDone[id]=true;s.wholesaleDealsCompleted=(Number(s.wholesaleDealsCompleted)||0)+1;mark();renderEnterprises();toast('🚚 Поставка принята! Получено '+compact(total*BigInt(o.amount))+' крошек.');checkAchievements()}
+function fulfillWholesale(id){ensureWholesaleDay();const o=wholesaleOrders[id];if(!o||s.wholesaleDone[id])return;if(!o.unlock()){toast('Сначала открой соответствующее предприятие.');return}if(o.stock()<o.amount){toast('Для поставки нужно '+o.amount+' '+o.resource+'.');return}const total=o.price();const stockKey={flour:'flour',bread:'bread',milk:'milk',cheese:'cheese'}[id];s[stockKey]-=o.amount;if(id==='flour')consumeWarehouseStock('mill','flour',o.amount);if(id==='milk')consumeWarehouseStock('farm','milk',o.amount);enterpriseRevenue(o.enterprise,o.amount,total,'оптовая поставка · '+o.title.toLowerCase());if(id==='bread'){s.breadSold=(Number(s.breadSold)||0)+o.amount;if(onlineUser)enqueueLeaderboardSale()}if(id==='cheese')s.cheeseSold=(Number(s.cheeseSold)||0)+o.amount;s.wholesaleDone[id]=true;s.wholesaleDealsCompleted=(Number(s.wholesaleDealsCompleted)||0)+1;mark();renderEnterprises();toast('🚚 Поставка принята! Получено '+compact(total*BigInt(o.amount))+' крошек.');checkAchievements()}
 const freightRoutes={millBakery:{title:'Мельница → пекарня',from:'🌾 Мельница',to:'🥖 Пекарня',resource:'flour',stockKey:'flour',unit:'мешков муки',travelHours:1,baseFee:4,unitFee:2,destination:'bakery',unlock:()=>s.mill>0&&s.oven>=2},farmCheese:{title:'Ферма → сыроварня',from:'🐄 Ферма',to:'🧀 Сыроварня',resource:'milk',stockKey:'milk',unit:'кувшинов молока',travelHours:2,baseFee:6,unitFee:3,destination:'cheese',unlock:()=>s.farmLevel>0&&s.cheeseLevel>0}};
 function normaliseFreightAuto(value,worldMinutes=540){
  const source=value&&typeof value==='object'?value:{},intervals=[1,2,4,8],out={};
@@ -746,7 +746,7 @@ case'toggleAutoSellBread':if(!s.autoBaker){toast('Сначала найми пе
 
 case'oven':c=cost(80,Math.max(0,s.oven-1)*2);if(!spend(c,'Улучшение печи до '+(s.oven+1)+' уровня'))return;enterpriseExpense('bakery',c);s.oven++;toast('Печь улучшена до '+s.oven+' уровня!');break;
 case'collect':toast('Печь готова к работе. Замеси тесто и испеки хлеб вручную.');break;
-case'order':if(s.marketDeals>=3){toast('Сегодня все заказы рынка выполнены. Возвращайся завтра!');return}if(s.bread<2){toast('Для рыночного контракта нужны 2 готовые буханки.');return}s.bread-=2;s.marketDeals++;s.dealsCompleted++;if(eventForDay().includes('Ярмарка'))s.secretEvents.fairContract=true;n=marketPayout(65);enterpriseRevenue('bakery',2,n,'контракт рынка · 2 буханки');break;
+case'order':if(s.marketDeals>=3){toast('Сегодня все заказы рынка выполнены. Возвращайся завтра!');return}if(s.bread<2){toast('Для рыночного контракта нужны 2 готовые буханки.');return}s.bread-=2;s.marketDeals++;s.dealsCompleted++;if(eventForDay().includes('Ярмарка'))s.secretEvents.fairContract=true;n=marketPayout(65);enterpriseRevenue('bakery',2,n,'контракт рынка · 2 буханки');if(onlineUser)enqueueLeaderboardSale();break;
 case'trade':if(s.wheat<3){toast('Для обмена нужно 3 пшеницы.');return}s.wheat-=3;s.flour++;recordFreightOutput('flour',1);enterpriseRecordProduction('mill',1);toast('Обмен завершён: 3 пшеницы → 1 мука.');break;
 case'study':if(s.libraryStudy>=3){toast('Все три книги уже изучены. Королевский рецепт открыт — покупать больше нечего.');return}c=cost(70,Math.max(0,s.libraryStudy)*2);if(!spend(c,'Изучение книги '+(s.libraryStudy+1)))return;s.libraryStudy++;gain(income(25,10500),'архивные знания');if(s.libraryStudy===3)toast('⭐ Открыт новый рецепт: королевский хлеб!');else toast('Знание открывает новые возможности!');break;
 case'book':if(addSecret('book',333,'хлебный шифр'))toast('За книгой обнаружен рычаг. Где-то открылась потайная дверь!');break;
@@ -986,7 +986,7 @@ async function flushLeaderboardSales(){
   const d=await api('/score',{method:'POST',body:JSON.stringify({event:'bread_sale'})});
   s.pendingScoreSales=Math.max(0,(Number(s.pendingScoreSales)||0)-1);
   mark();persist();
-  $('scoreHint').textContent='Учтено продаж: '+compactOnline(d.score)+(s.pendingScoreSales?' · в очереди: '+s.pendingScoreSales:'');
+  $('scoreHint').textContent='Учтено сделок: '+compactOnline(d.score)+(s.pendingScoreSales?' · в очереди: '+s.pendingScoreSales:'');
   if(s.pendingScoreSales>0)scoreQueueTimer=setTimeout(flushLeaderboardSales,2700);
   else{cloudSaveRefresh=true;await cloudSave(true)}
  }catch(e){
@@ -1002,6 +1002,7 @@ async function syncCloudAfterLogin(){
  if(!onlineUser)return;
  if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}
  const hint=$('cloudHint'),localPending=Math.max(0,Number(s.pendingScoreSales)||0);
+ if(cloudConflict){hint.textContent='⚠️ Есть нерешённый конфликт облачных копий. Экспортируй локальное сохранение и выбери загрузку облака или подтверждённую замену.';return}
  hint.textContent='Проверяем облачное сохранение…';
  try{
   const data=await api('/save');
@@ -1040,16 +1041,16 @@ async function syncCloudAfterLogin(){
   }else{
    hint.textContent='Локальный и облачный прогресс совпадают.'
   }
- }catch(error){if(error.status===409)cloudConflict=true;hint.textContent=error.status===409?'Облако успело измениться на другом устройстве. Локальная копия сохранена; проверь конфликт вручную.':'Не удалось сверить облако: '+error.message}
+ }catch(error){if(error.status===409){cloudConflict=true;s.cloudConflict=true;persist()}hint.textContent=error.status===409?'Облако успело измениться на другом устройстве. Локальная копия сохранена; проверь конфликт вручную.':'Не удалось сверить облако: '+error.message}
 }
-function showAccount(user){cloudUpdatedAt=0;cloudConflict=false;onlineUser=user.username;s.name=user.username;$('nickname').value=user.username;mark();$('authCard').classList.add('hidden');$('accountCard').classList.remove('hidden');$('onlinePlayerName').textContent=user.username;onlineStatus('Аккаунт подключён: '+user.username,true);persist();refreshLeaderboard();syncCloudAfterLogin().finally(()=>{flushLeaderboardSales();scheduleCloudSync()});if(activePlace)connectOnlineRoom(activePlace)}
+function showAccount(user){cloudUpdatedAt=0;cloudConflict=!!s.cloudConflict;onlineUser=user.username;s.name=user.username;$('nickname').value=user.username;mark();$('authCard').classList.add('hidden');$('accountCard').classList.remove('hidden');$('onlinePlayerName').textContent=user.username;onlineStatus('Аккаунт подключён: '+user.username,true);persist();refreshLeaderboard();syncCloudAfterLogin().finally(()=>{flushLeaderboardSales();scheduleCloudSync()});if(activePlace)connectOnlineRoom(activePlace)}
 function showGuest(){cloudUpdatedAt=0;cloudConflict=false;if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}onlineUser=null;$('authCard').classList.remove('hidden');$('accountCard').classList.add('hidden');onlineStatus('Офлайн-режим · подключи аккаунт, чтобы увидеть других игроков');disconnectOnlineRoom()}
 async function auth(mode){const username=$('onlineUser').value.trim(),password=$('onlinePass').value;if(!username||!password){toast('Введи имя и пароль.');return}if(mode==='register'){const error=nicknameError(username);if(error){toast(error);return}}try{const data=await api('/'+mode,{method:'POST',body:JSON.stringify({username,password})});showAccount(data.user);$('onlinePass').value='';toast(mode==='register'?'Аккаунт создан!':'С возвращением, '+data.user.username+'!')}catch(e){toast(e.message)}}
 function publicPlayerProfileHtml(p){
  const ids=Array.isArray(p.achievementIds)?p.achievementIds:[];
  const names=ids.map(id=>achievements[Number(id)]?.[1]).filter(Boolean);
  const achievementList=names.length?'<details class="public-achievements"><summary>Полученные достижения · '+names.length+'</summary><ul>'+names.map(name=>'<li>'+escapeBreadText(name)+'</li>').join('')+'</ul></details>':'<p class="tiny">Пока нет опубликованных достижений.</p>';
- return '<div class="notice">'+escapeBreadText(p.selectedBread||'Хлеб не выбран')+'</div><p>⭐ Ранг: '+(Number(p.level)||1)+'</p><p>🍞 Продаж в рейтинге: '+compactOnline(p.score)+'</p><p>🔥 Испечено: '+compactOnline(p.baked||0)+'</p><p>🥖 Заработано: '+compactOnline(p.earned||0)+' крошек</p><p>🏅 Достижений: '+names.length+'</p><p>🗺️ Районов открыто: '+(Number(p.districts)||0)+'</p>'+achievementList
+ return '<div class="notice">'+escapeBreadText(p.selectedBread||'Хлеб не выбран')+'</div><p>⭐ Ранг: '+(Number(p.level)||1)+'</p><p>🍞 Сделок в рейтинге: '+compactOnline(p.score)+'</p><p>🔥 Испечено: '+compactOnline(p.baked||0)+'</p><p>🥖 Заработано: '+compactOnline(p.earned||0)+' крошек</p><p>🏅 Достижений: '+names.length+'</p><p>🗺️ Районов открыто: '+(Number(p.districts)||0)+'</p>'+achievementList
 }
 async function refreshLeaderboard(){try{const d=await api('/leaderboard');const list=$('leaderboardList');list.innerHTML='';if(!d.items.length){list.innerHTML='<li>Пока нет опубликованных рекордов.</li>';return}d.items.forEach((p,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.className='ghost';b.style.cssText='padding:3px 6px;font-size:12px;text-align:left';b.textContent=p.username+(p.selectedBread?' · '+p.selectedBread:'');b.onclick=()=>info('👤 '+p.username,publicPlayerProfileHtml(p));li.append(document.createTextNode((i+1)+'. '),b,document.createTextNode(' — '+compactOnline(p.score)+' продаж · ранг '+(Number(p.level)||1)));list.append(li)})}catch(e){$('leaderboardList').innerHTML='<li>Сервер пока не подключён.</li>';}}
 function compactOnline(v){try{const n=BigInt(v);if(n<1000000n)return n.toLocaleString('ru-RU');const t=n.toString(),g=Math.floor((t.length-1)/3),u=['',' тыс.',' млн',' млрд',' трлн',' квадрлн',' квинтлн'];return g<u.length?t.slice(0,t.length-g*3)+u[g]:t.slice(0,3)+'e'+(t.length-1)}catch{return String(v)}}
@@ -1061,7 +1062,7 @@ async function cloudSave(silent=false){
    const latest=await api('/save');
    if(!confirm('Облако изменилось на другом устройстве. Заменить его текущим прогрессом этого устройства? Перед подтверждением лучше экспортировать локальное сохранение.'))return;
    cloudUpdatedAt=Number(latest.updatedAt)||0;
-   cloudConflict=false;
+   cloudConflict=false;delete s.cloudConflict;persist();
   }catch(error){$('cloudHint').textContent='Не удалось проверить конфликт облака: '+error.message;return}
  }
  if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}
@@ -1070,7 +1071,7 @@ async function cloudSave(silent=false){
  try{
   do{
    cloudSaveAgain=false;
-   const snapshot=JSON.stringify(s);
+   const snapshotState={...s};delete snapshotState.cloudConflict;const snapshot=JSON.stringify(snapshotState);
    const saved=await api('/save',{method:'POST',body:JSON.stringify({save:snapshot,expectedUpdatedAt:cloudUpdatedAt})});
    cloudUpdatedAt=Number(saved.updatedAt)||cloudUpdatedAt;
   }while(cloudSaveAgain&&onlineUser);
@@ -1080,7 +1081,7 @@ async function cloudSave(silent=false){
   if(refreshAfterSave)refreshLeaderboard()
  }catch(e){
   if(e.status===409){
-   cloudConflict=true;cloudSaveAgain=false;
+   cloudConflict=true;s.cloudConflict=true;persist();cloudSaveAgain=false;
    if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}
    $('cloudHint').textContent='⚠️ Облако изменилось на другом устройстве. Локальный прогресс сохранён на этом устройстве; выбери загрузку облака или подтверди замену после экспорта.';
    if(!silent)toast('Обнаружен конфликт облачных сохранений. Локальный прогресс не перезаписан.');
@@ -1093,7 +1094,7 @@ async function cloudSave(silent=false){
   if(cloudSaveAgain&&onlineUser&&!cloudConflict){cloudSaveAgain=false;scheduleCloudSync()}
  }
 }
-async function cloudLoad(){if(!onlineUser)return;try{const d=await api('/save');if(!d.save){toast('В облаке пока нет сохранения.');return}if(!confirm('Заменить текущий прогресс облачным сохранением? Сначала можно сделать экспорт.'))return;const parsed=JSON.parse(d.save);if(!parsed||typeof parsed!=='object'||!parsed.version)throw new Error('Некорректное облачное сохранение');s=normalise(parsed);cloudUpdatedAt=Number(d.updatedAt)||0;cloudConflict=false;if(onlineUser)s.name=onlineUser;$('nickname').value=s.name==='Гость'?'':s.name;persist();toast('Облачное сохранение загружено.');}catch(e){toast(e.message)}}
+async function cloudLoad(){if(!onlineUser)return;try{const d=await api('/save');if(!d.save){toast('В облаке пока нет сохранения.');return}if(!confirm('Заменить текущий прогресс облачным сохранением? Сначала можно сделать экспорт.'))return;const parsed=JSON.parse(d.save);if(!parsed||typeof parsed!=='object'||!parsed.version)throw new Error('Некорректное облачное сохранение');s=normalise(parsed);cloudUpdatedAt=Number(d.updatedAt)||0;cloudConflict=false;delete s.cloudConflict;if(onlineUser)s.name=onlineUser;$('nickname').value=s.name==='Гость'?'':s.name;persist();toast('Облачное сохранение загружено.');}catch(e){toast(e.message)}}
 
 function disconnectOnlineRoom(){if(onlineReconnect){clearTimeout(onlineReconnect);onlineReconnect=null}if(onlineSocket){try{onlineSocket.close()}catch{}onlineSocket=null}onlinePeers=[];$('roomOnlineStatus').textContent='Не подключено к комнате';$('roomOnlinePlayers').textContent='Войди в аккаунт и открой здание.';$('roomChatInput').disabled=true;$('roomChatSendBtn').disabled=true}
 function connectOnlineRoom(place){if(!onlineUser||!place)return;disconnectOnlineRoom();$('roomChatLog').innerHTML='<div class="tiny">Комната подключается…</div>';const proto=location.protocol==='https:'?'wss:':'ws:';const ws=new WebSocket(proto+'//'+location.host+API+'/room?place='+encodeURIComponent(place));onlineSocket=ws;$('roomOnlineStatus').textContent='Подключаемся к комнате…';ws.onopen=()=>{if(onlineSocket!==ws)return;$('roomOnlineStatus').textContent='● Ты в общей комнате: '+(places[place]?.name||place);$('roomChatInput').disabled=false;$('roomChatSendBtn').disabled=false;sendOnlinePosition()};ws.onmessage=e=>{if(onlineSocket!==ws)return;try{const m=JSON.parse(e.data);if(m.type==='presence'){onlinePeers=m.players||[];$('roomOnlinePlayers').textContent=onlinePeers.length+' игрок(ов) в помещении: '+onlinePeers.map(p=>p.username).join(', ');if(activePlace)renderExplorer()}else if(m.type==='chat')appendRoomChat(m)}catch{}};ws.onclose=()=>{if(onlineSocket!==ws)return;onlineSocket=null;$('roomOnlineStatus').textContent='Соединение потеряно · можно продолжать офлайн';$('roomChatInput').disabled=true;$('roomChatSendBtn').disabled=true;onlinePeers=[];if(activePlace&&onlineUser)onlineReconnect=setTimeout(()=>connectOnlineRoom(activePlace),5000);if(activePlace)renderExplorer()};ws.onerror=()=>{$('roomOnlineStatus').textContent='Онлайн-сервер недоступен';}}
