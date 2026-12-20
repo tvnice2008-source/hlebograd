@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.36.0'));
-  assert.ok(html.includes('/styles.css?v=0.36.0'));
+  assert.ok(html.includes('/game.js?v=0.37.0'));
+  assert.ok(html.includes('/styles.css?v=0.37.0'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -319,4 +319,51 @@ test('the design stylesheet owns component styles and desktop/mobile navigation 
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
   assert.equal(html.includes('<style'), false);
+});
+
+
+test('room action shortcuts are grouped by building and retain the original game actions', () => {
+  assert.match(clientCode, /const roomActionCategories=/);
+  assert.match(clientCode, /const roomActionGroupMaps=/);
+  assert.match(clientCode, /function roomActionGroup\(place,act\)/);
+  assert.match(clientCode, /function renderRoomActionPanel\(\)/);
+  for (const action of ['grind','knead','bakeBatch','sellBread','buyWheat','study','platform','collectMilk','makeCheese']) {
+    assert.ok(clientCode.includes("'" + action + "'"), 'missing action ' + action);
+  }
+  assert.match(clientCode, /aria-pressed/);
+});
+
+test('room actions explain locked recipes, missing materials and storage limits', () => {
+  assert.match(clientCode, /function roomActionBlockReason\(act\)/);
+  assert.match(clientCode, /Сначала изучи первую книгу в библиотеке/);
+  assert.match(clientCode, /Нужно ещё .* пшеницы/);
+  assert.match(clientCode, /Склад пекарни заполнен/);
+  assert.match(clientCode, /Не хватает .* крошек/);
+  assert.match(clientCode, /button\.disabled=true/);
+});
+
+test('each building displays contextual metrics instead of a shared generic list', () => {
+  assert.match(clientCode, /function roomMetricRows\(place\)/);
+  assert.match(clientCode, /function roomMetricsFor\(place\)/);
+  for (const place of ['bakery','market','library','mill','station','farm','cheese','cellar']) {
+    assert.ok(clientCode.includes("case'" + place + "'"), 'missing contextual metrics for ' + place);
+  }
+  assert.match(clientCode, /roomMetricsFor\(activePlace\)/);
+});
+
+test('nearby room objects tell the player what interaction will do', () => {
+  assert.match(clientCode, /const near=nearRoomObject\(\),interact=\$\('interactBtn'\),hint=\$\('interactHint'\)/);
+  assert.match(clientCode, /interact\.textContent='E · Поговорить'/);
+  assert.match(clientCode, /interact\.textContent='E · Исследовать'/);
+  assert.match(clientCode, /const preview=actionPreview\(near\.act\)/);
+});
+
+test('room modal exposes operation categories and a live action summary', () => {
+  assert.ok(html.includes('id="roomActionTabs"'));
+  assert.ok(html.includes('id="roomActionSummary"'));
+  assert.ok(html.includes('id="roomQuickActions"'));
+  assert.ok(html.includes('Категории операций'));
+  assert.match(stylesheet, /Hlebograd 0\.37\.0/);
+  assert.match(stylesheet, /\.room-action-tabs/);
+  assert.match(stylesheet, /\.room-action-grid/);
 });
