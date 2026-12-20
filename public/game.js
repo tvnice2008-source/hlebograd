@@ -34,7 +34,7 @@ document.addEventListener('keydown',e=>{
 
 const prices={market:0,library:1200,mill:5000,station:9500,farm:18000,cheese:30000};
 const base={collection:{enabled:false,counts:{},selected:null,secret:false,currentPrice:null,secretPity:0},version:22,cityWarehouse:{wheat:0,flour:0,milk:0},cityWarehouseLevel:0,cityWarehouseRules:{wheat:{enabled:false,min:100,target:300},flour:{enabled:false,min:100,target:300},milk:{enabled:false,min:100,target:300}},name:'Гость',crumbs:'0',earned:'0',baked:0,royalBaked:0,specialBread:0,secrets:0,record:'0',unlocked:['bakery'],quest:0,questRewardClaimed:false,secretFound:false,secretFlags:[],treasure:false,oven:1,mill:0,marketDeals:0,libraryStudy:0,lastSeen:Date.now(),lastDaily:'',dailyDone:0,dailyProgress:0,dailyClaimed:false,wheat:9,flour:0,dough:0,bread:0,rye:0,ryeFlour:0,ryeDough:0,ryeBread:0,ryeBaked:0,ryeBreadSold:0,milk:0,butter:0,sugar:0,sweetDough:0,sweetBread:0,sweetBaked:0,sweetBreadSold:0,cheese:0,cheeseMade:0,cheeseSold:0,farmLevel:0,cheeseLevel:0,farmLastCollect:-180,achievements:[],totalSessions:0,autoMiller:false,autoBaker:false,autoFarmer:false,autoCheesemaker:false,farmWorkerProgress:0,millerWorkerLevel:0,bakerWorkerLevel:0,farmerWorkerLevel:0,cheesemakerWorkerLevel:0,lastAutomationAt:Date.now(),roomSecrets:[],roomsVisited:[],npcQuests:{baker:0,merchant:0,librarian:0},npcTrust:{},libraryQuestStart:0,worldMinutes:540,nightBakerTradeDay:-1,waitCountDay:-1,waitCount:0,autoSellBread:false,freightStock:{flour:0,milk:0},enterpriseWarehouses:{bakery:{flour:0},cheese:{milk:0}},freightAuto:{millBakery:{enabled:false,batchSize:5,intervalHours:1,reserve:0,nextAt:0},farmCheese:{enabled:false,batchSize:5,intervalHours:1,reserve:0,nextAt:0}},freightShipments:[],freightNextId:1,freightTrips:0,freightSpent:'0',enterprises:{mill:{active:true,autoSupply:false,payroll:false,wagesPaid:'0',unpaidHours:0,stockLimit:1000,produced:0,purchased:0,inputUsed:0,spent:'0',revenue:'0',sold:0},bakery:{active:true,autoSupply:false,autoSell:false,supplyMode:'mixed',payroll:false,wagesPaid:'0',unpaidHours:0,stockLimit:1000,produced:0,purchased:0,inputUsed:0,spent:'0',revenue:'0',sold:0},farm:{active:true,autoSupply:false,payroll:false,wagesPaid:'0',unpaidHours:0,stockLimit:1000,produced:0,purchased:0,inputUsed:0,spent:'0',revenue:'0',sold:0},cheese:{active:true,autoSupply:false,autoSell:false,supplyMode:'mixed',payroll:false,wagesPaid:'0',unpaidHours:0,stockLimit:1000,produced:0,purchased:0,inputUsed:0,spent:'0',revenue:'0',sold:0}}};
-let s,toastTimer,activePlace=null,dirty=false,stockCategory='grain',marketActionTab='buy';
+let s,toastTimer,activePlace=null,dirty=false,stockCategory='grain',roomActionCategory='all';
 const places={
  bakery:{name:'Старая пекарня',art:'🥖',desc:'Тёплый запах корочки, скрип половиц и печь, которая никогда не остывает.',note:'После двух книг можно освоить сладкую выпечку.',actions:[['🪨 Смолоть 3 пшеницы','grind'],['🌾 Смолоть 3 ржи','grindRye'],['🥣 Замесить тесто','knead'],['🥣 Замесить ржаное тесто','kneadRye'],['🧈 Сбить масло','makeButter'],['🥣 Замесить сладкое тесто','kneadSweet'],['🔥 Испечь из теста','bakeBatch'],['🥖 Испечь ржаной хлеб','bakeRye'],['🍯 Испечь сладкую булочку','bakeSweet'],['👑 Испечь королевский хлеб','bakeRoyal'],['🔥 Улучшить печь','oven'],['👩‍🍳 Нанять пекаря','hireBaker'],['⬆️ Улучшить пекаря','upgradeBaker'],['🔎 Осмотреть печь','collect']]},
  market:{name:'Городской рынок',art:'🏪',desc:'Шумная площадь, где каждый знает цену хорошему хлебу. Торговцы любят выгодные сделки, но не раздают деньги просто так.',note:'Сладкая выпечка открывается после двух книг. Купи молоко и сахар, сбей масло и приготовь булочки.',actions:[['🌾 Купить 3 пшеницы','buyWheat'],['🌾 Купить 3 ржи','buyRye'],['🥛 Купить 3 молока','buyMilk'],['🍬 Купить 3 сахара','buySugar'],['🍞 Продать 1 хлеб','sellBread'],['🥖 Продать ржаной хлеб','sellRye'],['🍯 Продать сладкую булочку','sellSweet'],['👑 Продать королевский хлеб','sellRoyal'],['📦 Сдать 2 буханки по контракту','order'],['🤖 Переключить автопродажу хлеба','toggleAutoSellBread'],['🤝 Обменять 3 пшеницы на муку','trade']]},
@@ -189,9 +189,14 @@ function renderExplorer(){
   const near=nearRoomObject();if(near&&near===obj)tile.classList.add('near');
   grid.append(tile);
  }
- const near=nearRoomObject();
- $('interactHint').textContent=near?(near.hiddenWheel?'Рядом что-то необычное · нажми E':'Рядом: '+near.name+' · нажми E'):'Подойди к предмету и нажми E.';
- $('interactBtn').disabled=!near;
+ const near=nearRoomObject(),interact=$('interactBtn'),hint=$('interactHint');
+ if(!near){hint.textContent='Подойди к предмету и нажми E. На телефоне используй стрелки.';interact.textContent='E · Осмотреть';interact.title='Подойди к ближайшему предмету.'}
+ else if(near.npc){hint.textContent='Рядом: '+near.name+' · нажми E, чтобы поговорить.';interact.textContent='E · Поговорить';interact.title='Поговорить: '+near.name}
+ else if(near.act){const preview=actionPreview(near.act);hint.textContent='Рядом: '+near.name+' · '+preview+' · нажми E.';interact.textContent='E · '+near.name;interact.title=near.name+' — '+preview}
+ else if(near.secret){hint.textContent='Рядом: '+near.name+' · нажми E, чтобы исследовать.';interact.textContent='E · Исследовать';interact.title='Исследовать объект: '+near.name}
+ else if(near.hiddenWheel){hint.textContent='Рядом что-то необычное · нажми E.';interact.textContent='E · Осмотреть';interact.title='Осмотреть необычный объект'}
+ else{hint.textContent='Рядом: '+near.name+' · нажми E.';interact.textContent='E · Осмотреть';interact.title='Осмотреть: '+near.name}
+ interact.disabled=!near;
 }
 function moveRoom(dx,dy){
  if(!activePlace)return;const now=performance.now();if(now-moveStamp<95)return;moveStamp=now;
@@ -445,13 +450,191 @@ function renderWarehouseNetwork(){
  grid.append(routesRoot);
 }
 function render(tickOnly=false){let progressionChanged=false;try{const trainDone=completeTrainTrip(),freightDone=completeFreightShipments(),oldUnlocks=s.unlocked.length;unlocks();progressionChanged=!!trainDone||Number(freightDone)>0||s.unlocked.length!==oldUnlocks||dirty}catch(error){console.error('Game progression update failed:',error)}$('crumbs').textContent=compact(s.crumbs);$('level').textContent=compact(level());$('earned').textContent=compact(s.earned);$('baked').textContent=compact(s.baked);$('breadSold').textContent=compact(s.breadSold||0);$('dealsDone').textContent=compact(s.dealsCompleted||0);$('ovenLevel').textContent=s.oven;$('secrets').textContent=s.secrets;$('record').textContent=compact(s.record);$('player').textContent=s.name;$('districts').textContent=(s.unlocked.length+(s.secretFound?1:0))+'/8';$('questCount').textContent=Math.min(s.quest,10)+'/10';$('questBar').style.width=Math.min(100,s.quest*10)+'%';$('capitalState').textContent=s.capitalReached?'Выполнено ✓':compact(s.crumbs)+'/250';$('secretState').textContent=s.secretFound?'Найдено!':'???';$('invWheat').textContent=compact(s.wheat);$('invFlour').textContent=compact(s.flour);$('invDough').textContent=compact(s.dough);$('invBread').textContent=compact(s.bread);$('invRoyalBread').textContent=compact(s.specialBread);$('invRye').textContent=compact(s.rye);$('invRyeFlour').textContent=compact(s.ryeFlour);$('invRyeDough').textContent=compact(s.ryeDough);$('invRyeBread').textContent=compact(s.ryeBread);$('invMilk').textContent=compact(s.milk);$('invButter').textContent=compact(s.butter);$('invSugar').textContent=compact(s.sugar);$('invSweetDough').textContent=compact(s.sweetDough);$('invSweetBread').textContent=compact(s.sweetBread);$('invCheese').textContent=compact(s.cheese);updateLevelProgress();$('recipeState').textContent=Math.min(3,s.libraryStudy)+'/3';$('dailyCount').textContent=Math.min(5,s.dailyProgress)+'/5';$('dailyBar').style.width=Math.min(100,s.dailyProgress*20)+'%';$('claimDaily').disabled=s.dailyProgress<5||s.dailyClaimed;$('claimDaily').textContent=s.dailyClaimed?'Получено':'Забрать награду';document.querySelectorAll('.building').forEach(b=>{const id=b.dataset.place,ok=id==='bakery'||(id==='cellar'?s.secretFound:s.unlocked.includes(id));b.hidden=id==='cellar'&&!ok;b.disabled=!ok;b.classList.toggle('locked',!ok&&id!=='cellar');b.classList.toggle('secret',id==='cellar'&&ok);const sm=b.querySelector('small');if(id==='cellar'){const title=b.querySelector('strong');title.textContent=ok?'Подземная кладовая':'???';sm.textContent=ok?'Открыто!':'Секрет?'}else sm.textContent=ok?'Открыто':('Нужно: '+compact(prices[id]));});const safe=(name,fn)=>{try{fn()}catch(error){console.error(name+' render failed:',error);const status=$('saveStatus');if(status)status.textContent='Данные сохранены · ошибка отображения '+name}};const activeTab=document.body.dataset.tab||'city';if(activeTab==='city')safe('погода',updateWorldUI);if(!tickOnly||progressionChanged){if(activeTab==='city'){safe('цели',renderNextGoal);safe('склад',renderStock);safe('история крошек',renderMoneyLedger)}if(activeTab==='story')safe('история',renderStoryJournal);if(activeTab==='enterprises')safe('предприятия',renderEnterprises)}if(!tickOnly||progressionChanged)safe('достижения',checkAchievements);if(activePlace){const hourKey=worldDay()*24+Math.floor(worldMinuteOfDay()/60);if(!tickOnly||progressionChanged||hourKey!==roomRenderHour)safe('помещение',refreshRoom)}}
-function open(id){if(id==='cellar'&&!s.secretFound){toast('Вход где-то рядом… Ищи подсказки в городе.');return}if(id==='bakery'&&!s.unlocked.includes('bakery')){s.unlocked.unshift('bakery');mark()}if(!s.unlocked.includes(id)&&id!=='cellar'){toast('Этот район пока закрыт');return}try{activePlace=id;const spawn=roomConfigs[id]?.spawn||[4,5];roomPos={x:spawn[0],y:spawn[1]};refreshRoom();showAccessibleModal($('modal'),'room');connectOnlineRoom(id)}catch(error){activePlace=null;console.error('Не удалось открыть помещение:',error);toast('Не удалось открыть помещение. Обнови страницу и попробуй ещё раз.')}}
+function open(id){if(id==='cellar'&&!s.secretFound){toast('Вход где-то рядом… Ищи подсказки в городе.');return}if(id==='bakery'&&!s.unlocked.includes('bakery')){s.unlocked.unshift('bakery');mark()}if(!s.unlocked.includes(id)&&id!=='cellar'){toast('Этот район пока закрыт');return}try{if(activePlace!==id)roomActionCategory=id==='market'?'buy':'all';activePlace=id;const spawn=roomConfigs[id]?.spawn||[4,5];roomPos={x:spawn[0],y:spawn[1]};refreshRoom();showAccessibleModal($('modal'),'room');connectOnlineRoom(id)}catch(error){activePlace=null;console.error('Не удалось открыть помещение:',error);toast('Не удалось открыть помещение. Обнови страницу и попробуй ещё раз.')}}
 function actionPreview(a){switch(a){case'buyWheat':return '3 пшеницы · цена '+compact(wheatPrice())+' крошек';case'buyRye':return s.libraryStudy<1?'Изучи 1 книгу, чтобы открыть ржаной рецепт':'3 ржи · цена '+compact(ryePrice())+' крошек';case'buyMilk':return s.libraryStudy<2?'Изучи 2 книги, чтобы открыть сладкую выпечку':'3 молока · цена '+compact(cost(52))+' крошек';case'buySugar':return s.libraryStudy<2?'Изучи 2 книги, чтобы открыть сладкую выпечку':'3 сахара · цена '+compact(cost(38))+' крошек';case'makeButter':return '−2 молока → +1 масло';case'kneadSweet':return '−2 муки −1 масло −1 сахар → +1 сладкое тесто';case'bakeSweet':return '−1 сладкое тесто → +1 сладкая булочка';case'sellSweet':return '−1 сладкая булочка → +'+compact(marketPayout(100+s.oven*5))+' крошек';case'grind':return '−3 пшеницы → +'+millOutput()+' муки';case'grindRye':return s.libraryStudy<1?'Изучи 1 книгу, чтобы открыть ржаной рецепт':'−3 ржи → +'+millOutput()+' ржаной муки';case'kneadRye':return '−2 ржаной муки → +1 ржаное тесто';case'bakeRye':return '−1 ржаное тесто → +1 ржаной хлеб';case'sellRye':return '−1 ржаной хлеб → +'+compact(marketPayout(62+s.oven*4))+' крошек';case'knead':return '−2 муки → +1 тесто';case'bakeBatch':return '−1 тесто → +1 хлеб';case'bakeRoyal':return '−1 тесто и −2 муки → +1 королевский хлеб';case'sellBread':return '−1 хлеб → +'+compact(marketPayout(40+s.oven*3))+' крошек';case'toggleAutoSellBread':return !s.autoBaker?'Сначала найми пекаря':s.autoSellBread?'Включена · автоматически продаёт только хлеб, испечённый пекарем':'Выключена · хлеб остаётся на складе для ручной продажи';case'sellRoyal':return '−1 королевский хлеб → +'+compact(marketPayout(120))+' крошек';case'order':return '−2 хлеба → +'+compact(marketPayout(65))+' крошек · 3 в день';case'trade':return '−3 пшеницы → +1 мука';case'oven':return 'Цена '+compact(cost(80,Math.max(0,s.oven-1)*2))+' · каждый уровень навсегда добавляет +2 к базовой цене продажи хлеба';case'study':return s.libraryStudy>=3?'Все 3 книги изучены · королевский рецепт открыт · новых покупок нет':'Цена '+compact(cost(70,Math.max(0,s.libraryStudy)*2))+' · книга '+(s.libraryStudy+1)+'/3 · открывает путь к королевскому рецепту';case'mill':return 'Цена '+compact(cost(300,Math.max(0,s.mill)*2))+' · следующий уровень: +1 мука за помол навсегда · сейчас +'+(2+s.mill)+' муки';case'hireMiller':return s.autoMiller?'Мельник уже работает · 1 помол каждый игровой час':'Цена '+compact(cost(900))+' · мельник автоматически перерабатывает 3 пшеницы в муку каждый игровой час';case'hireBaker':return s.autoBaker?'Пекарь уже работает · 1 буханка каждый игровой час':'Цена '+compact(cost(1500))+' · пекарь тратит 2 муки и выпекает 1 хлеб каждый игровой час';case'platform':return s.trainTrip?'В пути · осталось '+Math.max(0,Math.ceil((s.trainTrip.returnAt-Number(s.worldMinutes))/60))+' игровых ч.':expeditionRoutePreview('local');case'platformTrade':return expeditionRoutePreview('trade');case'platformDairy':return expeditionRoutePreview('dairy');case'platformRoyal':return expeditionRoutePreview('royal');case'upgradeMiller':return workerUpgradePreview('miller');case'upgradeBaker':return workerUpgradePreview('baker');case'upgradeFarmer':return workerUpgradePreview('farmer');case'upgradeCheesemaker':return workerUpgradePreview('cheesemaker');case'schedule':return 'Первое чтение даёт небольшой бонус';case'collect':return 'Без оплаты · осмотреть печь';case'repairFarm':return 'Цена '+compact(cost(900,Math.max(0,s.farmLevel)*2))+' · следующий уровень даст +1 молока за сбор';case'collectMilk':return s.farmLevel<1?'Сначала отремонтируй ферму':'+'+(2+s.farmLevel)+' молока · раз в 3 игровых часа';case'hireFarmer':return s.autoFarmer?'Фермер уже работает':'Цена '+compact(cost(2200))+' · автоматически собирает '+(2+s.farmLevel)+' молока каждые 3 игровых часа';case'hireCheesemaker':return s.autoCheesemaker?'Сыровар уже работает':'Цена '+compact(cost(3500))+' · автоматически превращает 2 молока в 1 сыр за игровой час';case'repairCheese':return 'Цена '+compact(cost(1400,Math.max(0,s.cheeseLevel)*2))+' · каждый уровень повышает цену продажи сыра';case'makeCheese':return '−2 молока → +1 сыр';case'sellCheese':return '−1 сыр → +'+compact(marketPayout(140+s.cheeseLevel*15))+' крошек';case'treasure':return 'Одноразовая находка';default:return 'Действие без расхода крошек'}}
-function refreshRoom(){if(!activePlace)return;const p=places[activePlace];$('roomTitle').textContent=p.name;$('roomArt').textContent=p.art;$('roomDesc').textContent=p.desc;$('roomNote').textContent=p.note;
+const roomActionCategories={
+ bakery:[{id:'all',label:'Все'},{id:'prepare',label:'🥣 Подготовка'},{id:'baking',label:'🔥 Выпечка'},{id:'management',label:'🛠️ Развитие'}],
+ market:[{id:'all',label:'Все'},{id:'buy',label:'🛒 Покупка'},{id:'sell',label:'💰 Продажа'},{id:'deals',label:'📦 Сделки'}],
+ library:[{id:'all',label:'Все'},{id:'reading',label:'📖 Учёба'}],
+ mill:[{id:'all',label:'Все'},{id:'processing',label:'⚙️ Помол'},{id:'management',label:'👷 Персонал'}],
+ station:[{id:'all',label:'Все'},{id:'routes',label:'🚂 Маршруты'},{id:'information',label:'📋 Информация'}],
+ farm:[{id:'all',label:'Все'},{id:'production',label:'🥛 Ферма'},{id:'staff',label:'🧑‍🌾 Персонал'}],
+ cheese:[{id:'all',label:'Все'},{id:'production',label:'🧀 Сыроварня'},{id:'staff',label:'👨‍🍳 Персонал'}],
+ cellar:[{id:'all',label:'Все'},{id:'discovery',label:'✨ Находка'}]
+};
+const roomActionGroupMaps={
+ bakery:{grind:'prepare',grindRye:'prepare',knead:'prepare',kneadRye:'prepare',makeButter:'prepare',kneadSweet:'prepare',bakeBatch:'baking',bakeRye:'baking',bakeSweet:'baking',bakeRoyal:'baking',oven:'management',hireBaker:'management',upgradeBaker:'management',collect:'management'},
+ market:{buyWheat:'buy',buyRye:'buy',buyMilk:'buy',buySugar:'buy',sellBread:'sell',sellRye:'sell',sellSweet:'sell',sellRoyal:'sell',order:'deals',trade:'deals',toggleAutoSellBread:'deals'},
+ library:{study:'reading'},
+ mill:{mill:'processing',grind:'processing',grindRye:'processing',hireMiller:'management',upgradeMiller:'management'},
+ station:{platform:'routes',platformTrade:'routes',platformDairy:'routes',platformRoyal:'routes',schedule:'information'},
+ farm:{repairFarm:'production',collectMilk:'production',hireFarmer:'staff',upgradeFarmer:'staff'},
+ cheese:{repairCheese:'production',makeCheese:'production',sellCheese:'production',hireCheesemaker:'staff',upgradeCheesemaker:'staff'},
+ cellar:{treasure:'discovery'}
+};
+function roomActionGroup(place,act){return roomActionGroupMaps[place]?.[act]||'other'}
+function roomMetricRows(place){
+ const bakeryFlour=warehouseStock('bakery','flour'),cheeseMilk=warehouseStock('cheese','milk');
+ const milkWait=Math.max(0,180-(Number(s.worldMinutes)-Number(s.farmLastCollect??-180)));
+ const tripLeft=s.trainTrip?Math.max(0,Math.ceil((Number(s.trainTrip.returnAt)-Number(s.worldMinutes))/60)):0;
+ switch(place){
+  case'bakery':return [
+   ['Уровень печи',s.oven+' ур.'],['Готовая выпечка',compact(Number(s.bread||0)+Number(s.ryeBread||0)+Number(s.specialBread||0)+Number(s.sweetBread||0))],
+   ['Мука на складе',compact(bakeryFlour)],['Тесто',compact(Number(s.dough||0)+Number(s.ryeDough||0)+Number(s.sweetDough||0))],
+   ['Пекарь',s.autoBaker?'нанят · ур. '+s.bakerWorkerLevel:'не нанят']
+  ];
+  case'market':return [
+   ['Крошки',compact(s.crumbs)],['Обычный хлеб',compact(s.bread)],['Особая выпечка',compact(Number(s.ryeBread||0)+Number(s.specialBread||0)+Number(s.sweetBread||0))],
+   ['Контракты сегодня',s.marketDeals+'/3'],['Цена обычного хлеба',compact(marketPayout(40+s.oven*3))+' крошек']
+  ];
+  case'library':return [
+   ['Книги изучены',s.libraryStudy+'/3'],['Следующая книга',s.libraryStudy>=3?'все изучены':compact(cost(70,Math.max(0,s.libraryStudy)*2))+' крошек'],
+   ['Ржаной рецепт',s.libraryStudy>=1?'открыт':'закрыт · 1 книга'],['Сладкая выпечка',s.libraryStudy>=2?'открыта':'закрыта · 2 книги'],
+   ['Королевский хлеб',s.libraryStudy>=3?'рецепт открыт':'нужны 3 книги']
+  ];
+  case'mill':return [
+   ['Уровень мельницы',s.mill+' ур.'],['Выход за помол',millOutput()+' муки'],['Пшеница',compact(s.wheat)],['Рожь',compact(s.rye)],
+   ['Мука на складе',compact(s.freightStock?.flour||0)],['Мельник',s.autoMiller?'нанят · ур. '+s.millerWorkerLevel:'не нанят']
+  ];
+  case'station':return [
+   ['Время в городе',clockText()],['Состояние поезда',s.trainTrip?'в пути':'на станции'],
+   ['До возвращения',s.trainTrip?tripLeft+' игровых ч.':'—'],['Доступно маршрутов',Object.keys(expeditionRoutes).filter(expeditionRouteUnlocked).length+'/4']
+  ];
+  case'farm':return [
+   ['Уровень фермы',s.farmLevel+' ур.'],['Молоко',compact(s.milk)],['Следующий удой',s.farmLevel<1?'после ремонта':milkWait>0?'через '+Math.ceil(milkWait/60)+' ч.':'готово'],
+   ['Фермер',s.autoFarmer?'нанят · ур. '+s.farmerWorkerLevel:'не нанят']
+  ];
+  case'cheese':return [
+   ['Уровень сыроварни',s.cheeseLevel+' ур.'],['Молоко на складе',compact(cheeseMilk)],['Готовый сыр',compact(s.cheese)],
+   ['Цена за головку',compact(marketPayout(140+s.cheeseLevel*15))+' крошек'],['Сыровар',s.autoCheesemaker?'нанят · ур. '+s.cheesemakerWorkerLevel:'не нанят']
+  ];
+  case'cellar':return [
+   ['Золотая буханка',s.treasure?'уже найдена':'ожидает тебя'],['Найдено секретов',String(s.secrets)],
+   ['Секретные места',String((s.roomSecrets||[]).length)+'/3']
+  ];
+  default:return [['Время',clockText()]];
+ }
+}
+function roomActionBlockReason(act){
+ const fail=(text,kind='waiting')=>({text,kind});
+ const workerKind=({upgradeMiller:'miller',upgradeBaker:'baker',upgradeFarmer:'farmer',upgradeCheesemaker:'cheesemaker'})[act];
+ if(act==='study'&&s.libraryStudy>=3)return fail('Все книги изучены · королевский рецепт открыт','complete');
+ if((act==='buyRye'||act==='grindRye')&&s.libraryStudy<1)return fail('Сначала изучи первую книгу в библиотеке','locked');
+ if(['buyMilk','buySugar','makeButter','kneadSweet'].includes(act)&&s.libraryStudy<2)return fail('Нужны две изученные книги','locked');
+ if(['makeCheese','sellCheese'].includes(act)&&s.cheeseLevel<1)return fail('Сначала отремонтируй сыроварню','locked');
+ if(act==='collectMilk'&&s.farmLevel<1)return fail('Сначала отремонтируй ферму','locked');
+ if(act==='toggleAutoSellBread'&&!s.autoBaker)return fail('Для автопродажи нужен нанятый пекарь','locked');
+ if(workerKind){
+  if(!s[workerSpecs[workerKind].flag])return fail('Сначала найми этого работника','locked');
+  if(Number(s[workerSpecs[workerKind].key])>=20)return fail('Достигнут максимальный уровень работника','complete');
+ }
+ const hiring={hireMiller:['mill',s.mill>=1,'Сначала восстанови мельницу'],hireBaker:['bakery',s.oven>=2,'Сначала улучши печь до 2-го уровня'],hireFarmer:['farm',s.farmLevel>=1,'Сначала отремонтируй ферму'],hireCheesemaker:['cheese',s.cheeseLevel>=1,'Сначала отремонтируй сыроварню']};
+ if(hiring[act]){
+  const [id,ready,reason]=hiring[act];
+  const flag=enterpriseNames[id].flag;
+  if(s[flag])return fail('Работник уже нанят','complete');
+  if(!ready)return fail(reason,'locked');
+ }
+ if(act==='platform'||act==='platformTrade'||act==='platformDairy'||act==='platformRoyal'){
+  if(s.trainTrip)return fail('Сначала дождись возвращения текущего поезда','locked');
+  const route=act==='platform'?'local':act==='platformTrade'?'trade':act==='platformDairy'?'dairy':'royal';
+  if(!expeditionRouteUnlocked(route))return fail(expeditionRoutePreview(route),'locked');
+ }
+ if(act==='treasure'&&s.treasure)return fail('Золотая буханка уже забрана','complete');
+ if(act==='collectMilk'){
+  const left=Math.max(0,180-(Number(s.worldMinutes)-Number(s.farmLastCollect??-180)));
+  if(left>0)return fail('Следующий удой через '+Math.ceil(left/60)+' игровых ч.');
+  if(enterpriseRoom('farm')<2+s.farmLevel)return fail('На складе фермы нет свободного места');
+ }
+ if(act==='buyMilk'&&enterpriseRoom('cheese')<3)return fail('На складе сыроварни нет места для молока');
+ if(act==='grind'&&(s.wheat<3))return fail('Нужно ещё '+(3-s.wheat)+' пшеницы');
+ if(act==='grindRye'&&s.rye<3)return fail('Нужно ещё '+(3-s.rye)+' ржи');
+ if(act==='grind'&&enterpriseRoom('mill')<millOutput())return fail('На складе мельницы нет места');
+ if(act==='grindRye'&&enterpriseRoom('mill')<millOutput())return fail('На складе мельницы нет места');
+ if(act==='knead'&&bakeryFlour<2)return fail('Нужно ещё '+(2-bakeryFlour)+' муки на складе пекарни');
+ if(act==='kneadRye'&&s.ryeFlour<2)return fail('Нужно ещё '+(2-s.ryeFlour)+' ржаной муки');
+ if(act==='makeButter'&&cheeseMilk<2)return fail('Нужно 2 молока на складе сыроварни');
+ if(act==='kneadSweet'&&(bakeryFlour<2||s.butter<1||s.sugar<1))return fail('Нужно: 2 муки, 1 масло и 1 сахар');
+ if(['bakeBatch','bakeRye','bakeSweet','bakeRoyal'].includes(act)&&enterpriseRoom('bakery')<1)return fail('Склад пекарни заполнен');
+ if(act==='bakeBatch'&&s.dough<1)return fail('Сначала замеси тесто');
+ if(act==='bakeRye'&&s.ryeDough<1)return fail('Сначала замеси ржаное тесто');
+ if(act==='bakeSweet'&&s.sweetDough<1)return fail('Сначала замеси сладкое тесто');
+ if(act==='bakeRoyal'&&(s.dough<1||bakeryFlour<2))return fail('Нужно 1 тесто и 2 муки на складе пекарни');
+ if(['sellBread','sellRye','sellSweet','sellRoyal','sellCheese'].includes(act)){
+  const stock={sellBread:s.bread,sellRye:s.ryeBread,sellSweet:s.sweetBread,sellRoyal:s.specialBread,sellCheese:s.cheese}[act];
+  if(stock<1)return fail('На складе пока нет готового товара');
+ }
+ if(act==='makeCheese'&&cheeseMilk<2)return fail('Нужно 2 молока на складе сыроварни');
+ if(act==='makeCheese'&&enterpriseRoom('cheese')<1)return fail('Склад сыроварни заполнен');
+ if(act==='order'&&s.marketDeals>=3)return fail('Все 3 контракта на сегодня выполнены','complete');
+ if(act==='order'&&s.bread<2)return fail('Для контракта нужны 2 обычные буханки');
+ if(act==='trade'&&s.wheat<3)return fail('Для обмена нужно ещё '+(3-s.wheat)+' пшеницы');
+ const costs={
+  buyWheat:wheatPrice(),buyRye:ryePrice(),buyMilk:cost(52),buySugar:cost(38),
+  oven:cost(80,Math.max(0,s.oven-1)*2),study:cost(70,Math.max(0,s.libraryStudy)*2),
+  mill:cost(300,Math.max(0,s.mill)*2),repairFarm:cost(900,Math.max(0,s.farmLevel)*2),
+  repairCheese:cost(1400,Math.max(0,s.cheeseLevel)*2),hireMiller:cost(900),
+  hireBaker:cost(1500),hireFarmer:cost(2200),hireCheesemaker:cost(3500)
+ };
+ if(costs[act]!==undefined&&B(s.crumbs)<costs[act])return fail('Не хватает '+compact(costs[act]-B(s.crumbs))+' крошек');
+ return null;
+}
+function renderRoomActionPanel(){
+ const p=places[activePlace],tabsRoot=$('roomActionTabs'),actionsRoot=$('roomActions'),summary=$('roomActionSummary');
+ if(!p||!tabsRoot||!actionsRoot)return;
+ const categories=roomActionCategories[activePlace]||[{id:'all',label:'Все'}];
+ if(!categories.some(item=>item.id===roomActionCategory))roomActionCategory=activePlace==='market'?'buy':'all';
+ tabsRoot.innerHTML='';
+ for(const category of categories){
+  const count=category.id==='all'?p.actions.length:p.actions.filter(([,act])=>roomActionGroup(activePlace,act)===category.id).length;
+  if(!count&&category.id!=='all')continue;
+  const button=document.createElement('button');button.type='button';button.className='room-action-tab'+(roomActionCategory===category.id?' active':'');
+  button.dataset.actionCategory=category.id;button.setAttribute('aria-pressed',String(roomActionCategory===category.id));
+  const label=document.createElement('span');label.textContent=category.label;
+  const amount=document.createElement('small');amount.textContent=String(count);
+  button.append(label,amount);
+  button.onclick=()=>{roomActionCategory=category.id;renderRoomActionPanel()};
+  tabsRoot.append(button);
+ }
+ const visible=p.actions.filter(([,act])=>roomActionCategory==='all'||roomActionGroup(activePlace,act)===roomActionCategory);
+ actionsRoot.innerHTML='';
+ let available=0;
+ for(const [label,act] of visible){
+  const reason=roomActionBlockReason(act),button=document.createElement('button');
+  button.type='button';button.className='action-card';button.dataset.action=act;button.dataset.actionCategory=roomActionGroup(activePlace,act);
+  const title=document.createElement('span');title.className='action-card-title';title.textContent=label;
+  const preview=document.createElement('small');preview.className='action-hint';preview.textContent=actionPreview(act);
+  button.append(title,preview);
+  if(reason){
+   button.disabled=true;button.classList.add('is-blocked',reason.kind==='locked'?'is-locked':reason.kind==='complete'?'is-complete':'is-waiting');
+   button.title=reason.text;
+   const state=document.createElement('small');state.className='action-state '+reason.kind;
+   state.textContent=(reason.kind==='complete'?'✓ ':reason.kind==='locked'?'🔒 ':'⏳ ')+reason.text;
+   button.append(state);
+  }else available++;
+  button.onclick=()=>action(act);
+  actionsRoot.append(button);
+ }
+ if(summary)summary.textContent=visible.length+' действий · '+available+' доступно';
+}
+function roomMetricsFor(place){
+ const metricsRoot=$('roomMetrics');if(!metricsRoot)return;
+ metricsRoot.innerHTML='';
+ for(const [label,value] of roomMetricRows(place)){
+  const card=document.createElement('div');card.className='metric';
+  const amount=document.createElement('b'),caption=document.createElement('small');
+  amount.textContent=value;caption.textContent=label;card.append(amount,caption);metricsRoot.append(card);
+ }
+}
+function refreshRoom(){
+ if(!activePlace)return;
+ const p=places[activePlace];
+ $('roomTitle').textContent=p.name;$('roomArt').textContent=p.art;
+ $('roomDesc').textContent=p.desc;$('roomNote').textContent=p.note;
  if(!s.roomsVisited.includes(activePlace)){s.roomsVisited.push(activePlace);mark()}
  renderExplorer();roomRenderHour=worldDay()*24+Math.floor(worldMinuteOfDay()/60);
- const m=$('roomMetrics');m.innerHTML='';metrics().forEach(([k,v])=>{const d=document.createElement('div');d.className='metric';const b=document.createElement('b'),sm=document.createElement('small');b.textContent=v;sm.textContent=k;d.append(b,sm);m.append(d)});
- const a=$('roomActions');a.innerHTML='';if(activePlace==='market'){const tabs=document.createElement('div');tabs.className='market-tabs';tabs.innerHTML='<button type="button" data-market-tab="buy">🛒 Покупка</button><button type="button" data-market-tab="sell">💰 Продажа</button><button type="button" data-market-tab="orders">📦 Заказы</button>';a.append(tabs);tabs.querySelectorAll('button').forEach(t=>{t.classList.toggle('active',t.dataset.marketTab===marketActionTab);t.onclick=()=>{marketActionTab=t.dataset.marketTab;refreshRoom()}})}const marketGroup=act=>act.startsWith('buy')?'buy':act.startsWith('sell')?'sell':'orders';const visibleActions=activePlace==='market'?p.actions.filter(([label,act])=>marketGroup(act)===marketActionTab):p.actions;visibleActions.forEach(([label,act])=>{const b=document.createElement('button');b.type='button';b.dataset.action=act;const title=document.createElement('span');const maxed=act==='study'&&s.libraryStudy>=3;const workerKind=({upgradeMiller:'miller',upgradeBaker:'baker',upgradeFarmer:'farmer',upgradeCheesemaker:'cheesemaker'})[act];const workerLocked=workerKind&&(!s[workerSpecs[workerKind].flag]||Number(s[workerSpecs[workerKind].key])>=20);const locked=(act==='toggleAutoSellBread'&&!s.autoBaker)||((act==='buyRye'||act==='grindRye')&&s.libraryStudy<1)||(['buyMilk','buySugar','makeButter','kneadSweet'].includes(act)&&s.libraryStudy<2)||(act==='collectMilk'&&s.farmLevel<1)||(['makeCheese','sellCheese'].includes(act)&&s.cheeseLevel<1);title.textContent=maxed?'✅ Все книги изучены':locked?'🔒 '+label:label;const hint=document.createElement('small');hint.className='action-hint';hint.textContent=actionPreview(act);b.append(title,hint);if((act.startsWith('platform')&&s.trainTrip)||maxed||locked||workerLocked||(act==='hireMiller'&&s.autoMiller)||(act==='hireBaker'&&s.autoBaker)||(act==='hireFarmer'&&s.autoFarmer)||(act==='hireCheesemaker'&&s.autoCheesemaker))b.disabled=true;b.onclick=()=>action(act);a.append(b)})}
+ roomMetricsFor(activePlace);renderRoomActionPanel();
+}
 function renderExplorerIfRoom(){if(activePlace)renderExplorer()}
 function close(){activePlace=null;disconnectOnlineRoom();hideAccessibleModal($('modal'),'room')}
 const enterpriseNames={mill:{title:'Мельница',icon:'🌾',place:'mill',worker:'miller',flag:'autoMiller',level:'millerWorkerLevel',stock:'flour',stockName:'мука',output:'муки',unitPrice:30},bakery:{title:'Пекарня',icon:'🥖',place:'bakery',worker:'baker',flag:'autoBaker',level:'bakerWorkerLevel',stock:'bread',stockName:'хлеб',output:'буханок',unitPrice:30},farm:{title:'Молочная ферма',icon:'🐄',place:'farm',worker:'farmer',flag:'autoFarmer',level:'farmerWorkerLevel',stock:'milk',stockName:'молоко',output:'молока',unitPrice:0},cheese:{title:'Сыроварня',icon:'🧀',place:'cheese',worker:'cheesemaker',flag:'autoCheesemaker',level:'cheesemakerWorkerLevel',stock:'cheese',stockName:'сыр',output:'головок',unitPrice:52}};
