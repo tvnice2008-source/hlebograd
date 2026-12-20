@@ -266,4 +266,20 @@ test('daily online resets use server UTC time and a monotonic clock, with explic
 });
 
 
-test('enterprise daily analytics tracks production, purchases, sales, revenue and expenses separately from lifetime totals', () => {\n  assert.match(clientCode, /function enterpriseDailyState\\(e\\)/);\n  assert.match(clientCode, /daily\\.produced=Math\\.min/);\n  assert.match(clientCode, /daily\\.purchased=Math\\.min/);\n  assert.match(clientCode, /daily\\.sold=Math\\.min/);\n  assert.match(clientCode, /daily\\.revenue=\\(B\\(daily\\.revenue\\)\\+total\\)\\.toString\\(\\)/);\n  assert.match(clientCode, /daily\\.spent=\\(B\\(daily\\.spent\\)\\+value\\)\\.toString\\(\\)/);\n  assert.match(clientCode, /Результат сегодня/);\n});\n\ntest('enterprise daily analytics rolls over by the trusted UTC day and preserves legacy lifetime totals', () => {\n  assert.match(clientCode, /e\\.daily\\.date!==today/);\n  assert.match(clientCode, /daily\\.date:String\\(daily\\.date\\|\\|''\\)/);\n  assert.match(clientCode, /revenue:safeMoney\\(daily\\.revenue\\)/);\n  assert.match(clientCode, /spent:safeMoney\\(daily\\.spent\\)/);\n  assert.match(clientCode, /Выручка за всё время/);\n});\n
+test('enterprise daily analytics tracks production, purchases, sales, revenue and expenses separately from lifetime totals', () => {
+  assert.match(clientCode, /function enterpriseDailyState\(e\)/);
+  assert.match(clientCode, /daily\.produced=Math\.min/);
+  assert.match(clientCode, /daily\.purchased=Math\.min/);
+  assert.match(clientCode, /daily\.sold=Math\.min/);
+  assert.match(clientCode, /daily\.revenue=\(B\(daily\.revenue\)\+total\)\.toString\(\)/);
+  assert.match(clientCode, /daily\.spent=\(B\(daily\.spent\)\+value\)\.toString\(\)/);
+  assert.match(clientCode, /Результат сегодня/);
+});
+
+test('enterprise daily analytics rolls over by the trusted UTC day and preserves legacy lifetime totals', () => {
+  assert.match(clientCode, /e\.daily\.date!==today/);
+  assert.match(clientCode, /daily\.date:String\(daily\.date\|\|''\)/);
+  assert.match(clientCode, /revenue:safeMoney\(daily\.revenue\)/);
+  assert.match(clientCode, /spent:safeMoney\(daily\.spent\)/);
+  assert.match(clientCode, /Выручка за всё время/);
+});
