@@ -85,8 +85,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.34.3'));
-  assert.ok(html.includes('/styles.css?v=0.34.3'));
+  assert.ok(html.includes('/game.js?v=0.34.4'));
+  assert.ok(html.includes('/styles.css?v=0.34.4'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -170,4 +170,9 @@ test('source-list secret bread is a distinct ultra-rare collection item', () => 
   assert.match(clientCode, /breadCollectionItems\.push\(\{name:'Ты особенный',rank:'Секретная'\}\)/);
   assert.match(clientCode, /'Секретная':0\.01/);
   assert.match(clientCode, /function collectionTotalTypes\(\)\{return breadCollectionItems\.length\+1\}/);
+});
+
+
+test('public build does not expose developer currency cheats', () => {
+  assert.doesNotMatch(clientCode, /devGiveBillion|devGiftSequence|Подарок разработчика: 1 000 000 000/);
 });
