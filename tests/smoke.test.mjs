@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.34.8'));
-  assert.ok(html.includes('/styles.css?v=0.34.8'));
+  assert.ok(html.includes('/game.js?v=0.34.9'));
+  assert.ok(html.includes('/styles.css?v=0.34.9'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -252,4 +252,15 @@ test('online room reconnect starts at the validated local player position', () =
   assert.match(worker, /Number\(url\.searchParams\.get\('y'\) \?\? 5\)/);
   assert.match(worker, /x-player-start-x/);
   assert.match(worker, /x-player-start-y/);
+});
+
+
+test('daily online resets use server UTC time and a monotonic clock, with explicit offline fallback', () => {
+  assert.match(worker, /path === '\/api\/time'[\s\S]*serverNow: Date\.now\(\)/);
+  assert.match(clientCode, /trustedServerTime=serverNow;trustedServerPerf=performance\.now\(\)/);
+  assert.match(clientCode, /trustedServerTime\+Math\.max\(0,performance\.now\(\)-trustedServerPerf\)/);
+  assert.match(clientCode, /getUTCFullYear\(\)/);
+  assert.match(clientCode, /if\(!dailyClockReady\)return/);
+  assert.match(clientCode, /catch\{\}dailyClockReady=true;applyDailyReset\(\)/);
+  assert.match(clientCode, /syncServerClock\(\);/);
 });
