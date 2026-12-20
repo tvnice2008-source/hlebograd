@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.34.7'));
-  assert.ok(html.includes('/styles.css?v=0.34.7'));
+  assert.ok(html.includes('/game.js?v=0.34.8'));
+  assert.ok(html.includes('/styles.css?v=0.34.8'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -243,4 +243,13 @@ test('case-insensitive bread names are deduplicated without losing legacy collec
   assert.match(clientCode, /breadCollectionItems\.splice\(i,1\)/);
   assert.match(clientCode, /n\.collection\.counts\[canonical\].*delete n\.collection\.counts\[alias\]/);
   assert.match(clientCode, /n\.collection\.selected===alias\)n\.collection\.selected=canonical/);
+});
+
+
+test('online room reconnect starts at the validated local player position', () => {
+  assert.match(clientCode, /\/room\?place='\+encodeURIComponent\(place\)\+'&x='\+encodeURIComponent\(roomPos\.x\)\+'&y='\+encodeURIComponent\(roomPos\.y\)/);
+  assert.match(worker, /url\.searchParams\.get\('x' \?\? 4\)/);
+  assert.match(worker, /url\.searchParams\.get\('y' \?\? 5\)/);
+  assert.match(worker, /x-player-start-x/);
+  assert.match(worker, /x-player-start-y/);
 });
