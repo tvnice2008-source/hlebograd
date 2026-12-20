@@ -216,6 +216,17 @@ async function handleApi(request, env) {
   return json({ error: 'Маршрут не найден.' }, 404);
 }
 
+const ROOM_WALLS = {
+  bakery: [[2,2],[3,2],[5,2],[6,2]],
+  market: [[1,2],[2,2],[6,2],[7,2]],
+  library: [[1,1],[2,1],[6,1],[7,1],[1,2],[7,2]],
+  mill: [[1,1],[7,1],[1,2],[7,2]],
+  station: [[1,2],[2,2],[6,2],[7,2]],
+  farm: [[1,1],[7,1],[1,2],[7,2]],
+  cheese: [[1,1],[7,1],[1,2],[7,2]],
+  cellar: [[1,1],[7,1],[1,2],[7,2]]
+};
+
 export class TownRoom extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.ctx = ctx; }
   async fetch(request) {
@@ -235,7 +246,12 @@ export class TownRoom extends DurableObject {
     const p = ws.deserializeAttachment(); if (!p) return;
     if (data.type === 'chat') {
       const now = Date.now();
-      if (now - Number(p.lastChatAt || 0) < 1500) return;
+      const sameAccountRecentlySent = this.ctx.getWebSockets().some(peer => {
+        if (peer === ws) return false;
+        const other = peer.deserializeAttachment();
+        return other?.id === p.id && now - Number(other.lastChatAt || 0) < 1500;
+      });
+      if (now - Number(p.lastChatAt || 0) < 1500 || sameAccountRecentlySent) return;
       const text = String(data.text || '').replace(/[\x00-\x1f\x7f]/g, ' ').trim().slice(0, 160);
       if (!text) return;
       p.lastChatAt = now; ws.serializeAttachment(p);
@@ -247,7 +263,11 @@ export class TownRoom extends DurableObject {
     const x = Number(data.x), y = Number(data.y);
     const allowed = new Set(['bakery','market','library','mill','station','farm','cheese','cellar']);
     if (!allowed.has(data.place) || data.place !== p.place || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 8 || y < 0 || y > 6) return;
-    p.place = data.place; p.x = x; p.y = y; ws.serializeAttachment(p);
+    const now = Date.now();
+    if (now - Number(p.lastMoveAt || 0) < 85) return;
+    if (Math.abs(x - p.x) + Math.abs(y - p.y) !== 1) return;
+    if ((ROOM_WALLS[data.place] || []).some(([wx, wy]) => wx === x && wy === y)) return;
+    p.place = data.place; p.x = x; p.y = y; p.lastMoveAt = now; ws.serializeAttachment(p);
     this.broadcast();
   }
   webSocketClose(ws) { try { ws.close(); } catch {} this.broadcast(); }
@@ -277,5 +297,13 @@ export default {
       return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
     }
     return assetResponse;
+  }
+,
+  async scheduled(controller, env, ctx) {
+    const now = Date.now();
+    ctx.waitUntil(env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
+      env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?').bind(now - 24 * 60 * 60 * 1000)
+    ]));
   }
 };
