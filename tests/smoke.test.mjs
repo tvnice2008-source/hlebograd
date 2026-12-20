@@ -176,3 +176,13 @@ test('source-list secret bread is a distinct ultra-rare collection item', () => 
 test('public build does not expose developer currency cheats', () => {
   assert.doesNotMatch(clientCode, /devGiveBillion|devGiftSequence|Подарок разработчика: 1 000 000 000/);
 });
+
+
+test('cloud save writes use a compare-and-swap revision to prevent stale device overwrites', () => {
+  assert.match(worker, /expectedUpdatedAt/);
+  assert.match(worker, /INSERT OR IGNORE INTO cloud_saves .*RETURNING updated_at/);
+  assert.match(worker, /UPDATE cloud_saves SET save_json=\?,updated_at=MAX\(\?,updated_at\+1\) WHERE user_id=\? AND updated_at=\? RETURNING updated_at/);
+  assert.match(worker, /currentUpdatedAt: current\?\.updated_at/);
+  assert.match(clientCode, /expectedUpdatedAt:cloudUpdatedAt/);
+  assert.match(clientCode, /cloudConflict/);
+});
