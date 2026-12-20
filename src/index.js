@@ -169,7 +169,7 @@ async function handleApi(request, env) {
     if (typeof save !== 'string' || save.length > 100000) return json({ error: 'Сохранение пустое или слишком большое.' }, 400);
     let parsed;
     try { parsed = JSON.parse(save); } catch { return json({ error: 'Сохранение повреждено.' }, 400); }
-    if (!parsed || typeof parsed !== 'object' || !parsed.version || typeof parsed.crumbs !== 'string' || !/^\\d{1,60}$/.test(parsed.crumbs)) return json({ error: 'Формат сохранения не поддерживается.' }, 400);
+    if (!parsed || typeof parsed !== 'object' || !parsed.version || typeof parsed.crumbs !== 'string' || !/^\d{1,60}$/.test(parsed.crumbs)) return json({ error: 'Формат сохранения не поддерживается.' }, 400);
     const expectedUpdatedAt = expectedRaw === undefined || expectedRaw === null ? 0 : Number(expectedRaw);
     if (!Number.isSafeInteger(expectedUpdatedAt) || expectedUpdatedAt < 0) return json({ error: 'Некорректная ревизия облачного сохранения.' }, 400);
     const now = Date.now();
