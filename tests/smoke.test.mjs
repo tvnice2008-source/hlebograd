@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.1'));
-  assert.ok(html.includes('/styles.css?v=0.37.1'));
+  assert.ok(html.includes('/game.js?v=0.37.2'));
+  assert.ok(html.includes('/styles.css?v=0.37.2'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -363,7 +363,7 @@ test('room modal exposes operation categories and a live action summary', () => 
   assert.ok(html.includes('id="roomActionSummary"'));
   assert.ok(html.includes('id="roomQuickActions"'));
   assert.ok(html.includes('Категории операций'));
-  assert.match(stylesheet, /Hlebograd 0\.37\.1/);
+  assert.match(stylesheet, /Hlebograd 0\.37\.2/);
   assert.match(stylesheet, /\.room-action-tabs/);
   assert.match(stylesheet, /\.room-action-grid/);
 });
@@ -375,4 +375,16 @@ test('cloud conflict state is initialized only after the local save has loaded',
   assert.ok(loadIndex >= 0, 'local save initialization exists');
   assert.ok(conflictReadIndex > loadIndex, 'saved cloud conflict is read after s is initialized');
   assert.match(clientCode, /cloudUpdatedAt=0,cloudConflict=false,trustedServerTime=0/);
+});
+
+
+test('bakery and cheese room action guards read stock values in their own function scope', () => {
+  const start = clientCode.indexOf('function roomActionBlockReason(act){');
+  const end = clientCode.indexOf('function renderRoomActionPanel()', start);
+  assert.ok(start >= 0 && end > start, 'room action guard function exists');
+  const guard = clientCode.slice(start, end);
+  assert.match(guard, /const bakeryFlour=warehouseStock\('bakery','flour'\),cheeseMilk=warehouseStock\('cheese','milk'\)/);
+  assert.match(guard, /if\(act==='knead'&&bakeryFlour<2\)/);
+  assert.match(guard, /if\(act==='makeButter'&&cheeseMilk<2\)/);
+  assert.match(guard, /if\(act==='makeCheese'&&cheeseMilk<2\)/);
 });
