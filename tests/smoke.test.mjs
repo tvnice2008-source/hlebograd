@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const stylesheet = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
 const clientCode = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 const wrangler = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
@@ -85,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.35.1'));
-  assert.ok(html.includes('/styles.css?v=0.35.1'));
+  assert.ok(html.includes('/game.js?v=0.36.0'));
+  assert.ok(html.includes('/styles.css?v=0.36.0'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -291,4 +292,25 @@ test('remaining bread promo shortcut only unlocks the intended collection secret
   const promo = clientCode.slice(promoStart, promoEnd);
   assert.match(promo, /unlockBreadSecret\(\)/);
   assert.doesNotMatch(promo, /gain\(|s\.crumbs|s\.earned|devGive|billion|1000000000/);
+});
+
+
+test('0.36.0 keeps the player identity and save status visible in the global header', () => {
+  assert.match(html, /<header class="top">[\\s\\S]*id="player"[^>]*>[\\s\\S]*id="saveStatus"/);
+  assert.equal((html.match(/id="player"/g) || []).length, 1);
+  assert.equal((html.match(/id="saveStatus"/g) || []).length, 1);
+});
+
+test('main navigation has icon labels and an announced current section', () => {
+  assert.match(html, /<nav class="bottom-nav"[^>]*>[\\s\\S]*class="nav-icon"[\\s\\S]*class="nav-label"/);
+  assert.match(html, /data-tab="city" type="button" aria-current="page"/);
+  assert.match(js, /function setTab\\(tab\\)[\\s\\S]*aria-current/);
+});
+
+test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
+  assert.match(stylesheet, /Hlebograd 0\\.36\\.0/);
+  assert.match(stylesheet, /@media\\(min-width:961px\\)[\\s\\S]*\\.bottom-nav/);
+  assert.match(stylesheet, /@media\\(max-width:960px\\)/);
+  assert.match(stylesheet, /focus-visible/);
+  assert.doesNotMatch(html, /<style\\b/i);
 });
