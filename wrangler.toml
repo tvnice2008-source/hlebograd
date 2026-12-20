@@ -19,5 +19,8 @@ class_name = "TownRoom"
 tag = "v1"
 new_sqlite_classes = ["TownRoom"]
 
+[triggers]
+crons = ["0 4 * * *"]
+
 [vars]
 ENVIRONMENT = "production"
