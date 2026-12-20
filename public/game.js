@@ -273,34 +273,6 @@ function load(){try{let x=parseSave(localStorage.getItem(KEY));if(!x){const old=
 s=load();$('nickname').value=s.name==='Гость'?'':s.name;
 function persist(){try{s.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(s));dirty=false;$('saveStatus').textContent='Сохранено';scheduleCloudSync()}catch(e){$('saveStatus').textContent='Ошибка сохранения';toast('Не удалось сохранить игру. Освободи место в браузере.')}render()}
 
-// Локальная команда разработчика: одноразовый подарок в текущем сохранении.
-window.devGiveBillion=function(){
- if(s.devBillionGiftClaimed){toast('Подарок разработчика уже получен в этом сохранении.');return false}
- s.devBillionGiftClaimed=true;
- gain(1000000000n,'Подарок разработчика');
- persist();
- if(onlineUser)cloudSave();
- return true;
-};
-
-// Секретная комбинация «ХЛЕБ»: H-L-E-B вне полей ввода.
-const devGiftSequence=['KeyH','KeyL','KeyE','KeyB'];
-let devGiftProgress=0,devGiftLastKey=0;
-document.addEventListener('keydown',e=>{
- const target=e.target;
- if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable)){devGiftProgress=0;return}
- if(Date.now()-devGiftLastKey>2200)devGiftProgress=0;
- devGiftLastKey=Date.now();
- if(e.code===devGiftSequence[devGiftProgress])devGiftProgress++;
- else devGiftProgress=e.code===devGiftSequence[0]?1:0;
- if(devGiftProgress===devGiftSequence.length){
-  devGiftProgress=0;
-  if(s.devBillionGiftClaimed){toast('Подарок разработчика уже получен в этом сохранении.');return}
-  if(confirm('Получить одноразовый подарок разработчика: 1 000 000 000 крошек?')){
-   window.devGiveBillion();
-  }
- }
-});
 function mark(){dirty=true;$('saveStatus').textContent='Есть изменения'}
 function B(x){return BigInt(String(x))}
 function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
