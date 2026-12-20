@@ -85,8 +85,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.34.5'));
-  assert.ok(html.includes('/styles.css?v=0.34.5'));
+  assert.ok(html.includes('/game.js?v=0.34.6'));
+  assert.ok(html.includes('/styles.css?v=0.34.6'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -205,4 +205,25 @@ test('bread leaderboard counts every sale transaction consistently', () => {
   assert.match(clientCode.slice(wholesaleStart,wholesaleEnd), /if\(id==='bread'\)\{[^}]*enqueueLeaderboardSale\(\)/);
   assert.match(clientCode, /Учтено сделок:/);
   assert.match(clientCode, /Сделок в рейтинге:/);
+});
+
+
+test('room movement is adjacent, rate-limited and blocked by server-side walls', () => {
+  assert.match(worker, /ROOM_WALLS/);
+  assert.match(worker, /Math\.abs\(x - p\.x\) \+ Math\.abs\(y - p\.y\) !== 1/);
+  assert.match(worker, /now - Number\(p\.lastMoveAt \|\| 0\) < 85/);
+  assert.match(worker, /sameAccountRecentlySent/);
+});
+
+
+test('scheduled D1 maintenance removes expired sessions and old rate limits', () => {
+  assert.match(worker, /async scheduled\(controller, env, ctx\)/);
+  assert.match(worker, /DELETE FROM sessions WHERE expires_at <= \?/);
+  assert.match(worker, /DELETE FROM rate_limits WHERE window_start < \?/);
+  assert.match(wrangler, /crons = \["0 4 \\* \\* \\*"\]/);
+});
+
+
+test('save export retains its object URL long enough for the browser download', () => {
+  assert.match(clientCode, /setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),1000\)/);
 });
