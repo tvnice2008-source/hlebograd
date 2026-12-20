@@ -421,7 +421,7 @@ body .wholesale-card{gap:8px}
 
 
 
-/* Hlebograd 0.37.3 — contextual room operations */
+/* Hlebograd 0.37.4 — contextual room operations */
 .room-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .room-metrics .metric{padding:10px 9px;min-width:0;border:1px solid #ffffff14;background:#102018}
 .room-metrics .metric b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
