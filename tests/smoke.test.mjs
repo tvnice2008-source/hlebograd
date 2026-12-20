@@ -264,3 +264,6 @@ test('daily online resets use server UTC time and a monotonic clock, with explic
   assert.match(clientCode, /catch\{\}dailyClockReady=true;applyDailyReset\(\)/);
   assert.match(clientCode, /syncServerClock\(\);/);
 });
+
+
+test('enterprise daily analytics tracks production, purchases, sales, revenue and expenses separately from lifetime totals', () => {\n  assert.match(clientCode, /function enterpriseDailyState\\(e\\)/);\n  assert.match(clientCode, /daily\\.produced=Math\\.min/);\n  assert.match(clientCode, /daily\\.purchased=Math\\.min/);\n  assert.match(clientCode, /daily\\.sold=Math\\.min/);\n  assert.match(clientCode, /daily\\.revenue=\\(B\\(daily\\.revenue\\)\\+total\\)\\.toString\\(\\)/);\n  assert.match(clientCode, /daily\\.spent=\\(B\\(daily\\.spent\\)\\+value\\)\\.toString\\(\\)/);\n  assert.match(clientCode, /Результат сегодня/);\n});\n\ntest('enterprise daily analytics rolls over by the trusted UTC day and preserves legacy lifetime totals', () => {\n  assert.match(clientCode, /e\\.daily\\.date!==today/);\n  assert.match(clientCode, /daily\\.date:String\\(daily\\.date\\|\\|''\\)/);\n  assert.match(clientCode, /revenue:safeMoney\\(daily\\.revenue\\)/);\n  assert.match(clientCode, /spent:safeMoney\\(daily\\.spent\\)/);\n  assert.match(clientCode, /Выручка за всё время/);\n});\n
