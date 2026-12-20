@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.4'));
-  assert.ok(html.includes('/styles.css?v=0.37.4'));
+  assert.ok(html.includes('/game.js?v=0.37.5'));
+  assert.ok(html.includes('/styles.css?v=0.37.5'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -314,7 +314,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.37.4'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.5'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
@@ -453,4 +453,15 @@ test('malformed session cookies are treated as unauthenticated instead of crashi
   assert.equal(readCookie(request('hlebograd_session=%E0%A4%A'), 'hlebograd_session'), '');
   assert.equal(readCookie(request('other=ok; hlebograd_session=token%2Fvalue'), 'hlebograd_session'), 'token/value');
   assert.equal(readCookie(request('other=ok'), 'hlebograd_session'), '');
+});
+ 
+test('supply-chain readiness uses stock physically available at each recipient', () => {
+  const start = clientCode.indexOf('function renderSupplyChains(){');
+  const end = clientCode.indexOf('function ensureWholesaleDay()', start);
+  assert.ok(start >= 0 && end > start, 'supply-chain renderer exists');
+  const renderer = clientCode.slice(start, end);
+  assert.match(renderer, /resource:'Мука',stock:warehouseStock\('bakery','flour'\)/);
+  assert.match(renderer, /resource:'Молоко',stock:warehouseStock\('cheese','milk'\)/);
+  assert.doesNotMatch(renderer, /resource:'Мука',stock:Math\.max\(0,Number\(s\.flour\)/);
+  assert.doesNotMatch(renderer, /resource:'Молоко',stock:Math\.max\(0,Number\(s\.milk\)/);
 });
