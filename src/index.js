@@ -134,9 +134,13 @@ async function handleApi(request, env) {
     return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
   }
 
+  if (path === '/api/time' && request.method === 'GET') {
+    return json({ serverNow: Date.now() });
+  }
+
   if (path === '/api/me' && request.method === 'GET') {
     const user = await currentUser(request, env);
-    return json({ user: user ? { id: user.id, username: user.username } : null });
+    return json({ user: user ? { id: user.id, username: user.username } : null, serverNow: Date.now() });
   }
 
   if (path === '/api/leaderboard' && request.method === 'GET') {
