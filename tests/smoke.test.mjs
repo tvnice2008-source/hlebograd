@@ -85,8 +85,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.34.4'));
-  assert.ok(html.includes('/styles.css?v=0.34.4'));
+  assert.ok(html.includes('/game.js?v=0.34.5'));
+  assert.ok(html.includes('/styles.css?v=0.34.5'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -185,4 +185,24 @@ test('cloud save writes use a compare-and-swap revision to prevent stale device 
   assert.match(worker, /currentUpdatedAt: current\?\.updated_at/);
   assert.match(clientCode, /expectedUpdatedAt:cloudUpdatedAt/);
   assert.match(clientCode, /cloudConflict/);
+});
+
+
+test('cloud conflicts persist locally and prevent silent overwrite after reload', () => {
+  assert.match(clientCode, /cloudConflict=!!s\.cloudConflict/);
+  assert.match(clientCode, /s\.cloudConflict=true;persist\(\)/);
+  assert.match(clientCode, /if\(cloudConflict\)\{hint\.textContent=/);
+  assert.match(clientCode, /delete s\.cloudConflict/);
+});
+
+
+test('bread leaderboard counts every sale transaction consistently', () => {
+  const orderStart=clientCode.indexOf("case'order':if(");
+  const orderEnd=clientCode.indexOf("break;",orderStart);
+  assert.ok(orderStart>=0 && clientCode.slice(orderStart,orderEnd).includes('enqueueLeaderboardSale()'));
+  const wholesaleStart=clientCode.indexOf('function fulfillWholesale(');
+  const wholesaleEnd=clientCode.indexOf('const freightRoutes=',wholesaleStart);
+  assert.match(clientCode.slice(wholesaleStart,wholesaleEnd), /if\(id==='bread'\)\{[^}]*enqueueLeaderboardSale\(\)/);
+  assert.match(clientCode, /Учтено сделок:/);
+  assert.match(clientCode, /Сделок в рейтинге:/);
 });
