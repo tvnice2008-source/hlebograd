@@ -418,3 +418,72 @@ body .wholesale-card{gap:8px}
  html{scroll-behavior:auto}
  *,*:before,*:after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+
+/* Hlebograd 0.37.0 — contextual room operations */
+.room-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.room-metrics .metric{padding:10px 9px;min-width:0;border:1px solid #ffffff14;background:#102018}
+.room-metrics .metric b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.room-metrics .metric small{font-size:9px;line-height:1.35}
+.interact-hint{flex:1;min-width:170px;max-width:560px;line-height:1.45}
+.explorer-actions{align-items:center}
+.explorer-actions>#interactBtn{max-width:min(240px,46vw);min-height:42px;white-space:normal;line-height:1.2}
+.dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,36px);gap:4px}
+.dpad button{min-height:34px;border:1px solid #ffffff18;background:#263f32}
+.room-quick-actions{margin-top:13px;padding-top:0;border:1px solid #ffffff17;border-radius:14px;background:#0e1c15;overflow:hidden}
+.room-quick-actions>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:12px 13px;color:#f3d28e;list-style-position:inside
+}
+.room-quick-actions>summary span{font-size:13px;font-weight:900}
+.room-quick-actions>summary small{font-size:10px;color:var(--muted);font-weight:650;text-align:right}
+.room-quick-actions[open]>summary{border-bottom:1px solid #ffffff14;background:#14251b}
+.room-action-body{padding:11px}
+.room-action-body>p{margin:0 0 9px;line-height:1.45}
+.room-action-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin}
+.room-action-tab{
+ flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:8px 10px;
+ border:1px solid #ffffff17;border-radius:10px;background:#16281e;color:#c4d1c4;
+ font-size:11px;box-shadow:none;white-space:nowrap
+}
+.room-action-tab small{
+ min-width:17px;height:17px;display:inline-grid;place-items:center;
+ border-radius:6px;background:#ffffff12;color:#e8c878;font-size:9px
+}
+.room-action-tab.active{background:#31543b;border-color:#d6b86b;color:#fff1cb}
+.room-action-tab.active small{background:#e7c36a;color:#1b291e}
+.room-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.room-action-grid .action-card{
+ width:100%;min-width:0;min-height:82px;padding:10px 11px;
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+ gap:5px;text-align:left;border:1px solid #ffffff1a;border-radius:12px;
+ background:linear-gradient(145deg,#233b2b,#14251b);color:var(--cream);box-shadow:none
+}
+.room-action-grid .action-card:not(:disabled):hover{border-color:#dfbf6b88;background:linear-gradient(145deg,#2c4933,#1a3022)}
+.room-action-grid .action-card-title{font-size:12px;font-weight:900;line-height:1.3}
+.room-action-grid .action-hint{font-size:10px;line-height:1.4;color:#c3d0c2;opacity:1}
+.room-action-grid .action-state{font-size:9px;line-height:1.35;font-weight:850;margin-top:auto}
+.room-action-grid .action-state.locked{color:#e5b67b}
+.room-action-grid .action-state.waiting{color:#f0d18a}
+.room-action-grid .action-state.complete{color:#a6d99e}
+.room-action-grid .action-card.is-blocked{opacity:.8;filter:saturate(.78);cursor:not-allowed}
+.room-action-grid .action-card.is-blocked .action-card-title{color:#c4cbbd}
+@media(max-width:520px){
+ .room-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .room-metrics .metric{padding:8px 7px}
+ .room-action-grid{grid-template-columns:1fr}
+ .room-action-grid .action-card{min-height:72px}
+ .room-action-tabs{margin-right:-3px}
+ .room-action-tab{font-size:10px;padding:8px}
+ .explorer-bottom{align-items:flex-start}
+ .interact-hint{min-width:100%;max-width:none;min-height:30px}
+ .explorer-actions{width:100%;justify-content:space-between}
+ .explorer-actions>#interactBtn{max-width:calc(100% - 132px);flex:1}
+ .dpad{flex:none}
+}
+@media(max-width:360px){
+ .room-action-grid .action-card{padding:9px}
+ .room-quick-actions>summary{align-items:flex-start}
+ .room-quick-actions>summary small{max-width:120px}
+}
