@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.3'));
-  assert.ok(html.includes('/styles.css?v=0.37.3'));
+  assert.ok(html.includes('/game.js?v=0.37.4'));
+  assert.ok(html.includes('/styles.css?v=0.37.4'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -314,7 +314,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.37.3'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.4'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
@@ -442,4 +442,15 @@ test('capacity checks allow recipes that reduce or preserve warehouse occupancy'
   const tradeEnd = action.indexOf("case'study':", tradeStart);
   assert.ok(tradeStart >= 0 && tradeEnd > tradeStart, 'trade branch exists');
   assert.ok(action.slice(tradeStart, tradeEnd).includes("enterpriseRoom('mill')<1"), 'mill trade must respect warehouse capacity');
+});
+ 
+test('malformed session cookies are treated as unauthenticated instead of crashing requests', () => {
+  const start = worker.indexOf('function readCookie(request, name) {');
+  const end = worker.indexOf('\nfunction b64url', start);
+  assert.ok(start >= 0 && end > start, 'session cookie parser exists');
+  const readCookie = new Function(worker.slice(start, end) + '; return readCookie;')();
+  const request = value => ({ headers: { get: () => value } });
+  assert.equal(readCookie(request('hlebograd_session=%E0%A4%A'), 'hlebograd_session'), '');
+  assert.equal(readCookie(request('other=ok; hlebograd_session=token%2Fvalue'), 'hlebograd_session'), 'token/value');
+  assert.equal(readCookie(request('other=ok'), 'hlebograd_session'), '');
 });
