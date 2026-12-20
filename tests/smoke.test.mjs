@@ -309,8 +309,8 @@ test('main navigation has icon labels and an announced current section', () => {
   assert.ok(nav.includes('class="nav-icon"'));
   assert.ok(nav.includes('class="nav-label"'));
   assert.ok(nav.includes('data-tab="city" type="button" aria-current="page"'));
-  assert.ok(js.includes('function setTab(tab)'));
-  assert.ok(js.includes("setAttribute('aria-current','page')"));
+  assert.ok(clientCode.includes('function setTab(tab)'));
+  assert.ok(clientCode.includes("setAttribute('aria-current','page')"));
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
