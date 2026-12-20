@@ -517,6 +517,7 @@ function roomMetricRows(place){
 }
 function roomActionBlockReason(act){
  const fail=(text,kind='waiting')=>({text,kind});
+ const bakeryFlour=warehouseStock('bakery','flour'),cheeseMilk=warehouseStock('cheese','milk');
  const workerKind=({upgradeMiller:'miller',upgradeBaker:'baker',upgradeFarmer:'farmer',upgradeCheesemaker:'cheesemaker'})[act];
  if(act==='study'&&s.libraryStudy>=3)return fail('Все книги изучены · королевский рецепт открыт','complete');
  if((act==='buyRye'||act==='grindRye')&&s.libraryStudy<1)return fail('Сначала изучи первую книгу в библиотеке','locked');
