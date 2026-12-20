@@ -409,3 +409,15 @@ test('automatic enterprise purchases and output update the daily ledger', () => 
   const automation = clientCode.slice(start, end);
   for (const id of ['mill','bakery','farm','cheese']) assert.ok(automation.includes("enterpriseRecordProduction('" + id + "'"), 'daily production missing for ' + id);
 });
+
+
+test('resetting an authenticated game explicitly confirms cloud progress replacement', () => {
+  const start = clientCode.indexOf('function resetSave()');
+  const end = clientCode.indexOf('// Easter egg:', start);
+  assert.ok(start >= 0 && end > start, 'reset function exists');
+  const reset = clientCode.slice(start, end);
+  assert.match(reset, /const resetCloud=!!onlineUser/);
+  assert.match(reset, /if\(resetCloud&&!confirm\(/);
+  assert.match(reset, /cloudSave\(true\)/);
+  assert.match(reset, /if\(cloudConflict\).*?В облаке осталась прежняя копия/s);
+});
