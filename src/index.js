@@ -176,14 +176,27 @@ async function handleApi(request, env) {
   if (path === '/api/save' && request.method === 'POST') {
     const user = await currentUser(request, env);
     if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
-    const { save } = await bodyJson(request, 120000);
+    const { save, expectedUpdatedAt: expectedRaw } = await bodyJson(request, 120000);
     if (typeof save !== 'string' || save.length > 100000) return json({ error: 'Сохранение пустое или слишком большое.' }, 400);
     let parsed;
     try { parsed = JSON.parse(save); } catch { return json({ error: 'Сохранение повреждено.' }, 400); }
-    if (!parsed || typeof parsed !== 'object' || !parsed.version || typeof parsed.crumbs !== 'string' || !/^\d{1,60}$/.test(parsed.crumbs)) return json({ error: 'Формат сохранения не поддерживается.' }, 400);
-    await env.DB.prepare(`INSERT INTO cloud_saves (user_id,save_json,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET save_json=excluded.save_json,updated_at=excluded.updated_at`)
-      .bind(user.id, save, Date.now()).run();
-    return json({ ok: true, updatedAt: Date.now() });
+    if (!parsed || typeof parsed !== 'object' || !parsed.version || typeof parsed.crumbs !== 'string' || !/^\\d{1,60}$/.test(parsed.crumbs)) return json({ error: 'Формат сохранения не поддерживается.' }, 400);
+    const expectedUpdatedAt = expectedRaw === undefined || expectedRaw === null ? 0 : Number(expectedRaw);
+    if (!Number.isSafeInteger(expectedUpdatedAt) || expectedUpdatedAt < 0) return json({ error: 'Некорректная ревизия облачного сохранения.' }, 400);
+    const now = Date.now();
+    let row;
+    if (expectedUpdatedAt === 0) {
+      row = await env.DB.prepare('INSERT OR IGNORE INTO cloud_saves (user_id,save_json,updated_at) VALUES (?,?,?) RETURNING updated_at')
+        .bind(user.id, save, now).first();
+    } else {
+      row = await env.DB.prepare('UPDATE cloud_saves SET save_json=?,updated_at=MAX(?,updated_at+1) WHERE user_id=? AND updated_at=? RETURNING updated_at')
+        .bind(save, now, user.id, expectedUpdatedAt).first();
+    }
+    if (!row) {
+      const current = await env.DB.prepare('SELECT updated_at FROM cloud_saves WHERE user_id=?').bind(user.id).first();
+      return json({ error: 'Облачное сохранение уже изменилось на другом устройстве. Текущую копию не перезаписывали.', currentUpdatedAt: current?.updated_at || null }, 409);
+    }
+    return json({ ok: true, updatedAt: Number(row.updated_at) });
   }
 
   if (path === '/api/room' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
