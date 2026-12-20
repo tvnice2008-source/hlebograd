@@ -34,10 +34,9 @@ test('one-second clock uses the lightweight render path', () => {
   assert.doesNotMatch(clientCode, /renderExplorerIfRoom\(\);render\(\)/);
 });
 
-test('all online sale events use the persistent queue', () => {
-  assert.match(clientCode, /function enqueueLeaderboardSale\(\)/);
-  assert.equal((clientCode.match(/api\(['"]\/score['"]/g) || []).length, 1, 'only the queue sender should call the score endpoint');
-  assert.ok((clientCode.match(/enqueueLeaderboardSale\(\)/g) || []).length >= 5, 'manual and automatic sale paths should use the queue');
+test('client does not queue or submit unverifiable sale events to the leaderboard', () => {
+  assert.doesNotMatch(clientCode, /enqueueLeaderboardSale|flushLeaderboardSales|bread_sale/);
+  assert.equal(clientCode.includes("api('/score'"), false);
 });
 
 test('fortune wheel price and reward are persisted transactionally', () => {
@@ -86,8 +85,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.35.0'));
-  assert.ok(html.includes('/styles.css?v=0.35.0'));
+  assert.ok(html.includes('/game.js?v=0.35.1'));
+  assert.ok(html.includes('/styles.css?v=0.35.1'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -101,13 +100,16 @@ test('cloud saves serialize concurrent requests and retain newer state', () => {
   assert.match(clientCode, /while\(cloudSaveAgain&&onlineUser\)/);
 });
 
-test('cloud restore preserves the larger pending leaderboard queue', () => {
-  assert.match(clientCode, /const cloudPending=Math\.max\(0,Number\(cloud\.pendingScoreSales\)\|\|0\)/);
-  assert.match(clientCode, /const pending=Math\.max\(localPending,cloudPending\)/);
+test('legacy pending leaderboard queues are discarded during save normalization', () => {
+  assert.match(clientCode, /delete n\.pendingScoreSales/);
+  assert.equal((clientCode.match(/pendingScoreSales/g) || []).length, 1);
 });
 
-test('leaderboard retry timer is cleared before a manual queue flush', () => {
-  assert.match(clientCode, /if\(scoreQueueTimer\)\{clearTimeout\(scoreQueueTimer\);scoreQueueTimer=null\}/);
+test('cloud sync no longer waits for obsolete leaderboard queues', () => {
+  const start=clientCode.indexOf('function scheduleCloudSync()');
+  const end=clientCode.indexOf('async function api(',start);
+  assert.ok(start>=0 && end>start);
+  assert.doesNotMatch(clientCode.slice(start,end), /pendingScoreSales|scoreQueueTimer/);
 });
 
 test('city clock and weather still update on lightweight ticks', () => {
@@ -146,14 +148,13 @@ test('world clock is marked dirty at each in-game hour so it survives reloads', 
   assert.match(clientCode, /s\.worldMinutes%60===0\)mark\(\)/);
 });
 
-test('leaderboard increments are atomic and protected by a per-IP rate limit', () => {
-  const scoreStart=worker.indexOf("if (path === '/api/score'");
-  const scoreEnd=worker.indexOf("if (path === '/api/save' && request.method === 'GET')",scoreStart);
-  const scoreRoute=worker.slice(scoreStart,scoreEnd);
-  assert.match(scoreRoute, /rateLimited\(request, env, 'score-ip', 80, 60 \* 1000\)/);
-  assert.match(scoreRoute, /ON CONFLICT\(user_id\) DO UPDATE SET/);
-  assert.match(scoreRoute, /WHERE excluded\.updated_at - scores\.updated_at >= 2500/);
-  assert.match(scoreRoute, /RETURNING CAST\(score AS TEXT\) AS score/);
+test('unverified client-reported leaderboard sales are rejected without changing scores', () => {
+  const start=worker.indexOf("if (path === '/api/score'");
+  const end=worker.indexOf("if (path === '/api/save' && request.method === 'GET')",start);
+  const route=worker.slice(start,end);
+  assert.match(route, /return json\(\{ error:/);
+  assert.match(route, /}, 410\)/);
+  assert.doesNotMatch(route, /INSERT INTO scores|UPDATE scores|ON CONFLICT/);
 });
 
 test('achievement scans are skipped on unchanged lightweight ticks', () => {
@@ -200,15 +201,9 @@ test('cloud conflicts persist locally and prevent silent overwrite after reload'
 });
 
 
-test('bread leaderboard counts every sale transaction consistently', () => {
-  const orderStart=clientCode.indexOf("case'order':if(");
-  const orderEnd=clientCode.indexOf("break;",orderStart);
-  assert.ok(orderStart>=0 && clientCode.slice(orderStart,orderEnd).includes('enqueueLeaderboardSale()'));
-  const wholesaleStart=clientCode.indexOf('function fulfillWholesale(');
-  const wholesaleEnd=clientCode.indexOf('const freightRoutes=',wholesaleStart);
-  assert.match(clientCode.slice(wholesaleStart,wholesaleEnd), /if\(id==='bread'\)\{[^}]*enqueueLeaderboardSale\(\)/);
-  assert.match(clientCode, /Учтено сделок:/);
-  assert.match(clientCode, /Сделок в рейтинге:/);
+test('bread sales no longer create unverified leaderboard score events', () => {
+  assert.doesNotMatch(clientCode, /enqueueLeaderboardSale|bread_sale/);
+  assert.match(html, /новые начисления временно приостановлены/);
 });
 
 
