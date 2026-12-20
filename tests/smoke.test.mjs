@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.34.6'));
-  assert.ok(html.includes('/styles.css?v=0.34.6'));
+  assert.ok(html.includes('/game.js?v=0.34.7'));
+  assert.ok(html.includes('/styles.css?v=0.34.7'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -167,9 +167,12 @@ test('task journal includes first-bread instructions and direct navigation', () 
   assert.match(clientCode, /if\(current\.place\)\{closeInfo\(\);open\(current\.place\)\}/);
 });
 
-test('source-list secret bread is a distinct ultra-rare collection item', () => {
+test('source-list secret bread uses escalating pity and a guaranteed final attempt', () => {
   assert.match(clientCode, /breadCollectionItems\.push\(\{name:'Ты особенный',rank:'Секретная'\}\)/);
-  assert.match(clientCode, /'Секретная':0\.01/);
+  assert.match(clientCode, /function breadSecretChance\(\)/);
+  assert.match(clientCode, /misses>=999\?100:0\.01\+misses\*0\.1/);
+  assert.match(clientCode, /secureRandom\(1000000\)<secretThreshold/);
+  assert.match(clientCode, /s\.collection\.secretPity=Math\.min\(999,/);
   assert.match(clientCode, /function collectionTotalTypes\(\)\{return breadCollectionItems\.length\+1\}/);
 });
 
@@ -227,4 +230,17 @@ test('scheduled D1 maintenance removes expired sessions and old rate limits', ()
 
 test('save export retains its object URL long enough for the browser download', () => {
   assert.match(clientCode, /setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),1000\)/);
+});
+
+
+test('case-insensitive bread names are deduplicated without losing legacy collection progress', () => {
+  const catalogMatch=clientCode.match(/const breadCollectionItems=(\[[\s\S]*?\]);/);
+  assert.ok(catalogMatch, 'bread catalogue literal found');
+  const catalog=JSON.parse(catalogMatch[1]);
+  const seen=new Set(catalog.map(item=>item.name.normalize('NFC').toLocaleLowerCase('ru-RU')));
+  assert.equal(catalog.length-seen.size,2,'two case-only duplicates should be migrated');
+  assert.match(clientCode, /breadCollectionAliases=Object\.create\(null\),breadCollectionSeen=new Map\(\)/);
+  assert.match(clientCode, /breadCollectionItems\.splice\(i,1\)/);
+  assert.match(clientCode, /n\.collection\.counts\[canonical\].*delete n\.collection\.counts\[alias\]/);
+  assert.match(clientCode, /n\.collection\.selected===alias\)n\.collection\.selected=canonical/);
 });
