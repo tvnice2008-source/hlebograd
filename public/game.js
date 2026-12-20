@@ -944,7 +944,18 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('.building');if
  if(k==='e'||e.code==='KeyE'||k===' '||e.code==='Space'){e.preventDefault();interactBufferUntil=Date.now()+180;interactRoom()}
 });
 $('interactBtn').onclick=interactRoom;
-document.querySelectorAll('[data-move]').forEach(b=>{const [dx,dy]=b.dataset.move.split(',').map(Number);b.addEventListener('pointerdown',e=>{e.preventDefault();moveRoom(dx,dy)})});function setTab(tab){document.querySelectorAll('[data-tab-panel]').forEach(el=>el.classList.toggle('hidden',el.dataset.tabPanel!==tab));document.querySelectorAll('[data-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===tab));document.body.dataset.tab=tab;if(tab==='city'){updateWorldUI();renderNextGoal();renderStock();renderMoneyLedger()}if(tab==='enterprises')renderEnterprises();if(tab==='story')renderStoryJournal()}
+document.querySelectorAll('[data-move]').forEach(b=>{const [dx,dy]=b.dataset.move.split(',').map(Number);b.addEventListener('pointerdown',e=>{e.preventDefault();moveRoom(dx,dy)})});function setTab(tab){
+ document.querySelectorAll('[data-tab-panel]').forEach(el=>el.classList.toggle('hidden',el.dataset.tabPanel!==tab));
+ document.querySelectorAll('[data-tab]').forEach(btn=>{
+  const active=btn.dataset.tab===tab;
+  btn.classList.toggle('active',active);
+  if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+ });
+ document.body.dataset.tab=tab;
+ if(tab==='city'){updateWorldUI();renderNextGoal();renderStock();renderMoneyLedger()}
+ if(tab==='enterprises')renderEnterprises();
+ if(tab==='story')renderStoryJournal();
+}
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
 $('nextGoalGo').onclick=()=>{const place=$('nextGoalGo').dataset.place;if(place&&places[place]&&(place==='bakery'||s.unlocked.includes(place)||place==='cellar'&&s.secretFound))open(place);else toast('Сначала выполни предыдущий шаг — город откроет это место позже.')};
 setTab('city');
