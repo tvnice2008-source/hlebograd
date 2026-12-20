@@ -363,7 +363,7 @@ test('room modal exposes operation categories and a live action summary', () => 
   assert.ok(html.includes('id="roomActionSummary"'));
   assert.ok(html.includes('id="roomQuickActions"'));
   assert.ok(html.includes('Категории операций'));
-  assert.match(stylesheet, /Hlebograd 0\.37\.4/);
+  assert.match(stylesheet, /Hlebograd 0\.37\.5/);
   assert.match(stylesheet, /\.room-action-tabs/);
   assert.match(stylesheet, /\.room-action-grid/);
 });
