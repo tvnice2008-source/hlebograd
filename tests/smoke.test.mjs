@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.2'));
-  assert.ok(html.includes('/styles.css?v=0.37.2'));
+  assert.ok(html.includes('/game.js?v=0.37.3'));
+  assert.ok(html.includes('/styles.css?v=0.37.3'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -314,7 +314,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.37.2'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.3'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
@@ -403,16 +403,6 @@ test('cloud-save currency validation accepts ordinary decimal strings', () => {
 test('automatic enterprise purchases and output update the daily ledger', () => {
   assert.ok(clientCode.includes('function enterpriseBuy(id,amount,price,label)'));
   assert.ok(clientCode.includes('enterpriseRecordPurchase(id,amount,total)'));
-  const start = clientCode.indexOf('function applyAutomationHours(hours)');
-  const end = clientCode.indexOf('function catchUpAutomation()', start);
-  assert.ok(start >= 0 && end > start, 'automation cycle exists');
-  const automation = clientCode.slice(start, end);
-  for (const id of ['mill','bakery','farm','cheese']) assert.ok(automation.includes("enterpriseRecordProduction('" + id + "'"), 'daily production missing for ' + id);
-});
-
-
-test('automatic enterprise purchases and output update the daily ledger', () => {
-  assert.match(clientCode, /function enterpriseBuy\\(id,amount,price,label\\)[\\s\\S]*enterpriseRecordPurchase\\(id,amount,total\\)/);
   const start = clientCode.indexOf('function applyAutomationHours(hours)');
   const end = clientCode.indexOf('function catchUpAutomation()', start);
   assert.ok(start >= 0 && end > start, 'automation cycle exists');
