@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- Build 0.34.9: transparent enterprise cash-flow reporting -->
+<!-- Build 0.35.0: transparent enterprise cash-flow reporting -->
 <!-- static-asset-refresh: 0.22.0-auto-bread-sales-20261219-a -->
 <!-- static-asset-refresh: 0.16.0-sweet-chain-20261219-b -->
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1412">
-<meta name="build-version" content="0.34.9"><meta name="city-expansion-release" content="0.19.0-story-journal-20261219"><meta name="sweet-chain-release" content="0.16.0-sweet-bread-20261219"><meta name="rye-chain-release" content="0.15.0-rye-production-20261219"><meta name="nickname-input-fix" content="do-not-overwrite-while-typing-build-0.15.0"><meta name="economy-update" content="mill-growth-uncapped-0.15.0"><meta name="nickname-policy" content="0.15.0-safe-rename"><meta name="description" content="Исследуй Хлебоград, развивай производство и раскрывай тайны старого города."><title>Хлебоград — Тайна последней буханки · 0.34.9</title>
-<link rel="stylesheet" href="/styles.css?v=0.34.9">
+<meta name="build-version" content="0.35.0"><meta name="city-expansion-release" content="0.19.0-story-journal-20261219"><meta name="sweet-chain-release" content="0.16.0-sweet-bread-20261219"><meta name="rye-chain-release" content="0.15.0-rye-production-20261219"><meta name="nickname-input-fix" content="do-not-overwrite-while-typing-build-0.15.0"><meta name="economy-update" content="mill-growth-uncapped-0.15.0"><meta name="nickname-policy" content="0.15.0-safe-rename"><meta name="description" content="Исследуй Хлебоград, развивай производство и раскрывай тайны старого города."><title>Хлебоград — Тайна последней буханки · 0.35.0</title>
+<link rel="stylesheet" href="/styles.css?v=0.35.0">
 
 
 
@@ -42,7 +42,7 @@
 </style>
 <section class="panel enterprise-panel hidden" data-tab-panel="enterprises" id="enterprisePanel" style="margin-top:12px">
  <div class="enterprise-head"><div><h2 class="section-title">🏭 Управление предприятиями</h2><p class="tiny">Контролируй производство, снабжение, складские лимиты и продажи в одном месте.</p></div><span class="badge" id="enterprisePulse">4 направления</span></div>
- <div class="enterprise-summary" id="enterpriseSummary"></div>
+ <div class="enterprise-summary" id="enterpriseSummary"></div><p class="tiny enterprise-daily-note">Показатели «сегодня» считаются по UTC-дате: в онлайн-режиме используется серверное время, офлайн — время устройства. Суточная статистика обновляется автоматически и не затрагивает общий итог.</p>
  <section class="enterprise-command" id="enterpriseCommand"><div class="enterprise-command-head"><div><h3>🎛️ Оперативный центр города</h3><p>Состояние всех производственных линий, мощность работников, запасы и узкие места — в одном окне.</p></div><div class="enterprise-command-total" id="enterpriseCommandTotal">Производство: <b>расчёт…</b></div></div><div class="enterprise-command-grid" id="enterpriseCommandGrid"></div></section>
  <div class="notice" id="enterpriseAccountingNote">Финансовый результат — это выручка минус все учтённые расходы. В расходах смешаны закупки сырья, логистика, зарплаты и вложения в улучшения, поэтому показатель не равен чистой операционной прибыли. Расчёт экономики смены ниже — оценка по текущим ценам, а не фактическая бухгалтерская себестоимость.</div>
  <div class="supply-chain-grid" id="supplyChainBoard"></div>
@@ -72,7 +72,7 @@
 <div class="layout" data-tab-panel="tasks"><section class="panel"><h3 class="section-title">📜 Ближайшие цели</h3><div class="task"><div style="flex:1"><b>Пекарный бум</b><p>Испеки 10 буханок</p><div class="bar"><i id="questBar"></i></div></div><b id="questCount">0/10</b></div><div class="task"><div><b>Первый капитал</b><p>Впервые собери 250 крошек. После выполнения цель не сбрасывается.</p></div><b id="capitalState">0/250</b></div><div class="task"><div><b>Тайна под ногами</b><p>Найди спрятанный вход</p></div><b id="secretState">???</b></div><div class="task"><div><b>Честный труд</b><p>Покупай сырьё, готовь хлеб и продавай его на рынке.</p></div><b>🍞</b></div><div class="task"><div><b>Королевский рецепт</b><p>Изучи 3 книги в библиотеке, чтобы открыть особую выпечку.</p></div><b id="recipeState">0/3</b></div></section>
 <section class="panel"><h3 class="section-title">📊 Хроника пекаря</h3><div class="statrow"><span>Всего заработано</span><b id="earned">0</b></div><div class="statrow"><span>Испечено буханок</span><b id="baked">0</b></div><div class="statrow"><span>Продано буханок</span><b id="breadSold">0</b></div><div class="statrow"><span>Рыночных контрактов</span><b id="dealsDone">0</b></div><div class="statrow"><span>Уровень печи</span><b id="ovenLevel">1</b></div><div class="statrow"><span>Найдено секретов</span><b id="secrets">0</b></div><div class="statrow"><span>Рекорд кошелька</span><b id="record">0</b></div><p class="tiny">Профиль: <b id="player">Гость</b> · <span id="saveStatus">Сохранено</span></p></section></div>
 <section class="panel story-panel hidden" data-tab-panel="story" id="storyPanel" style="margin:12px 0"><div class="online-head"><div><h3 class="section-title">📖 Журнал Хлебограда</h3><div class="tiny">Истории жителей, важные встречи и тайна Последней буханки.</div></div><span class="badge" id="storyCount">0/7 глав</span></div><div id="storyJournal"></div><p class="tiny">Новые главы открываются по мере выполнения поручений и исследования помещений. Прогресс сохраняется вместе с игрой.</p></section>
-<nav class="bottom-nav" aria-label="Главное меню"><button class="active" data-tab="city" type="button">🏘️ Город</button><button data-tab="enterprises" type="button">🏭 Предприятия</button><button data-tab="tasks" type="button">📜 Задания</button><button data-tab="story" type="button">📖 История</button><button data-tab="online" type="button">🌐 Онлайн</button><button data-tab="menu" type="button">⚙️ Меню</button></nav><div class="footer"><span>ХЛЕБОГРАД · 0.34.9 · Автосохранение включено</span></div></main>
+<nav class="bottom-nav" aria-label="Главное меню"><button class="active" data-tab="city" type="button">🏘️ Город</button><button data-tab="enterprises" type="button">🏭 Предприятия</button><button data-tab="tasks" type="button">📜 Задания</button><button data-tab="story" type="button">📖 История</button><button data-tab="online" type="button">🌐 Онлайн</button><button data-tab="menu" type="button">⚙️ Меню</button></nav><div class="footer"><span>ХЛЕБОГРАД · 0.35.0 · Автосохранение включено</span></div></main>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="roomTitle"><div class="room"><div class="room-head"><h2 id="roomTitle">Пекарня</h2><button class="ghost" id="close" aria-label="Закрыть">✕</button></div><div class="room-art" id="roomArt">🥐</div><p class="room-desc" id="roomDesc"></p>
 <div class="explorer" id="explorer">
  <div class="explorer-head"><b>🧭 Исследование помещения</b><small>WASD / стрелки · E — осмотреть</small></div>
@@ -89,4 +89,4 @@
 <details class="room-extra"><summary>Быстрые действия (если не хочется идти к объекту)</summary><div class="actions" id="roomActions" style="margin-top:9px"></div></details>
 <div class="room-note" id="roomNote"></div></div></div>
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle"><div class="room"><div class="room-head"><h2 id="infoTitle">Информация</h2><button class="ghost" id="infoClose" aria-label="Закрыть">✕</button></div><div id="infoContent"></div></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/game.js?v=0.34.9"></script></body></html>
+<script src="/game.js?v=0.35.0"></script></body></html>
