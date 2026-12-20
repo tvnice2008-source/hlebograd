@@ -434,6 +434,12 @@ test('capacity checks allow recipes that reduce or preserve warehouse occupancy'
   const actionStart = clientCode.indexOf('function action(a){');
   const actionEnd = clientCode.indexOf('function info(title,html)', actionStart);
   const action = clientCode.slice(actionStart, actionEnd);
-  assert.doesNotMatch(action, /case'makeCheese':[\\s\\S]*?enterpriseRoom\('cheese'\)<1/);
-  assert.match(action, /case'trade':[\\s\\S]*?enterpriseRoom\('mill'\)<1/);
+  const cheeseStart = action.indexOf("case'makeCheese':");
+  const cheeseEnd = action.indexOf("case'sellCheese':", cheeseStart);
+  assert.ok(cheeseStart >= 0 && cheeseEnd > cheeseStart, 'cheese recipe branch exists');
+  assert.equal(action.slice(cheeseStart, cheeseEnd).includes("enterpriseRoom('cheese')<1"), false);
+  const tradeStart = action.indexOf("case'trade':");
+  const tradeEnd = action.indexOf("case'study':", tradeStart);
+  assert.ok(tradeStart >= 0 && tradeEnd > tradeStart, 'trade branch exists');
+  assert.ok(action.slice(tradeStart, tradeEnd).includes("enterpriseRoom('mill')<1"), 'mill trade must respect warehouse capacity');
 });
