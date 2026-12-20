@@ -248,8 +248,8 @@ test('case-insensitive bread names are deduplicated without losing legacy collec
 
 test('online room reconnect starts at the validated local player position', () => {
   assert.match(clientCode, /\/room\?place='\+encodeURIComponent\(place\)\+'&x='\+encodeURIComponent\(roomPos\.x\)\+'&y='\+encodeURIComponent\(roomPos\.y\)/);
-  assert.match(worker, /url\.searchParams\.get\('x' \?\? 4\)/);
-  assert.match(worker, /url\.searchParams\.get\('y' \?\? 5\)/);
+  assert.match(worker, /Number\(url\.searchParams\.get\('x'\) \?\? 4\)/);
+  assert.match(worker, /Number\(url\.searchParams\.get\('y'\) \?\? 5\)/);
   assert.match(worker, /x-player-start-x/);
   assert.match(worker, /x-player-start-y/);
 });
