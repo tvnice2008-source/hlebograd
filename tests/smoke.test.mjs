@@ -283,3 +283,17 @@ test('enterprise daily analytics rolls over by the trusted UTC day and preserves
   assert.match(clientCode, /spent:safeMoney\(daily\.spent\)/);
   assert.match(clientCode, /Выручка за всё время/);
 });
+
+test('public client contains no developer billion-credit command or H-L-E-B trigger', () => {
+  assert.doesNotMatch(clientCode, /devGiveBillion|devGiftSequence|H-L-E-B|breadPromoBuffer.*(?:million|billion)/i);
+  assert.doesNotMatch(clientCode, /Подарок разработчика|developerGift|devGift/);
+});
+
+test('remaining bread promo shortcut only unlocks the intended collection secret', () => {
+  const promoStart = clientCode.indexOf("let breadPromoBuffer='';");
+  const promoEnd = clientCode.indexOf('const roomConfigs=', promoStart);
+  assert.ok(promoStart >= 0 && promoEnd > promoStart, 'promo handler exists');
+  const promo = clientCode.slice(promoStart, promoEnd);
+  assert.match(promo, /unlockBreadSecret\(\)/);
+  assert.doesNotMatch(promo, /gain\(|s\.crumbs|s\.earned|devGive|billion|1000000000/);
+});
