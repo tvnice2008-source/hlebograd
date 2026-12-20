@@ -221,7 +221,7 @@ test('scheduled D1 maintenance removes expired sessions and old rate limits', ()
   assert.match(worker, /async scheduled\(controller, env, ctx\)/);
   assert.match(worker, /DELETE FROM sessions WHERE expires_at <= \?/);
   assert.match(worker, /DELETE FROM rate_limits WHERE window_start < \?/);
-  assert.match(wrangler, /crons = \["0 4 \\* \\* \\*"\]/);
+  assert.ok(wrangler.includes('crons = ["0 4 * * *"]'));
 });
 
 
