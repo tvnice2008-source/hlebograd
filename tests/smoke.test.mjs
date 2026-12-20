@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.0'));
-  assert.ok(html.includes('/styles.css?v=0.37.0'));
+  assert.ok(html.includes('/game.js?v=0.37.1'));
+  assert.ok(html.includes('/styles.css?v=0.37.1'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -314,7 +314,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.36.0'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.1'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
@@ -363,7 +363,16 @@ test('room modal exposes operation categories and a live action summary', () => 
   assert.ok(html.includes('id="roomActionSummary"'));
   assert.ok(html.includes('id="roomQuickActions"'));
   assert.ok(html.includes('Категории операций'));
-  assert.match(stylesheet, /Hlebograd 0\.37\.0/);
+  assert.match(stylesheet, /Hlebograd 0\.37\.1/);
   assert.match(stylesheet, /\.room-action-tabs/);
   assert.match(stylesheet, /\.room-action-grid/);
+});
+
+
+test('cloud conflict state is initialized only after the local save has loaded', () => {
+  const loadIndex = clientCode.indexOf('s=load();');
+  const conflictReadIndex = clientCode.indexOf('cloudConflict=!!s.cloudConflict');
+  assert.ok(loadIndex >= 0, 'local save initialization exists');
+  assert.ok(conflictReadIndex > loadIndex, 'saved cloud conflict is read after s is initialized');
+  assert.match(clientCode, /cloudUpdatedAt=0,cloudConflict=false,trustedServerTime=0/);
 });
