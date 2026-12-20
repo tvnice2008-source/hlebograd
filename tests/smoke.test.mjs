@@ -314,7 +314,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.37.1'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.2'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
