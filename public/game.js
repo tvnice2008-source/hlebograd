@@ -156,7 +156,7 @@ const roomConfigs={
   {x:4,y:2,icon:'🍞',name:'Золотая буханка',act:'treasure'},{x:2,y:4,icon:'🕯️',name:'Свеча',act:'schedule'}]}
 };
 let roomPos={x:4,y:5},moveStamp=0,interactBufferUntil=0,roomFirstVisit=false,roomRenderHour=-1;
-let onlineUser=null,onlineSocket=null,onlinePeers=[],onlineReconnect=null,cloudSyncTimer=null,cloudSaveBusy=false,cloudSaveAgain=false,cloudUpdatedAt=0,cloudConflict=!!s.cloudConflict,trustedServerTime=0,trustedServerPerf=0,dailyClockReady=false;
+let onlineUser=null,onlineSocket=null,onlinePeers=[],onlineReconnect=null,cloudSyncTimer=null,cloudSaveBusy=false,cloudSaveAgain=false,cloudUpdatedAt=0,cloudConflict=false,trustedServerTime=0,trustedServerPerf=0,dailyClockReady=false;
 const API='/api';
 const ROOM_W=9,ROOM_H=7;
 function roomObjectVisible(o){if(o.act==='book'&&s.libraryStudy<2)return false;if(o.secret){if(s.roomSecrets.includes(o.secret))return false;if(o.secret==='librarywall'&&s.libraryStudy<1)return false;if(o.secret==='bakeryloft'&&s.oven<3)return false;if(o.secret==='millcave'&&s.mill<1)return false}if(!o.nightOnly)return true;const m=worldMinuteOfDay();return m>=0&&m<240}
@@ -287,7 +287,7 @@ n.trainTrip=n.trainTrip&&Number.isFinite(returnAt)?{returnAt:Math.max(0,Math.flo
 n.ledger=Array.isArray(n.ledger)?n.ledger.slice(-8).map(e=>({delta:String(e?.delta??'0').slice(0,40),label:String(e?.label??'Операция').slice(0,44),time:String(e?.time??'').slice(0,5)})):[];
 return n}
 function load(){try{let x=parseSave(localStorage.getItem(KEY));if(!x){const old=parseSave(localStorage.getItem(OLD));if(old){x={...old,version:2,oven:Math.max(1,Number(old.upgrade||0)+1),mill:0};console.info('Старое сохранение перенесено в новую версию.')}}return normalise(x||base)}catch{return normalise(base)}}
-s=load();$('nickname').value=s.name==='Гость'?'':s.name;
+s=load();cloudConflict=!!s.cloudConflict;$('nickname').value=s.name==='Гость'?'':s.name;
 function persist(){try{s.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(s));dirty=false;$('saveStatus').textContent='Сохранено';scheduleCloudSync()}catch(e){$('saveStatus').textContent='Ошибка сохранения';toast('Не удалось сохранить игру. Освободи место в браузере.')}render()}
 
 function mark(){dirty=true;$('saveStatus').textContent='Есть изменения'}
