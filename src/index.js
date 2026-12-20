@@ -205,11 +205,15 @@ async function handleApi(request, env) {
     const place = url.searchParams.get('place') || 'town';
     const allowed = new Set(['bakery','market','library','mill','station','farm','cheese','cellar']);
     if (!allowed.has(place)) return json({ error: 'Неизвестная комната.' }, 400);
+    const x = Number(url.searchParams.get('x') ?? 4), y = Number(url.searchParams.get('y') ?? 5);
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x > 8 || y < 0 || y > 6 || (ROOM_WALLS[place] || []).some(([wx, wy]) => wx === x && wy === y)) return json({ error: 'Недопустимая стартовая позиция.' }, 400);
     const id = env.TOWN_ROOMS.idFromName('room:' + place);
     const stub = env.TOWN_ROOMS.get(id);
     const headers = new Headers(request.headers);
     headers.set('x-player-id', user.id);
     headers.set('x-player-name', user.username);
+    headers.set('x-player-start-x', String(x));
+    headers.set('x-player-start-y', String(y));
     return stub.fetch(new Request(request, { headers }));
   }
 
@@ -233,7 +237,7 @@ export class TownRoom extends DurableObject {
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('WebSocket required', { status: 426 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    const player = { id: request.headers.get('x-player-id') || '', username: request.headers.get('x-player-name') || 'Игрок', place: 'bakery', x: 4, y: 5 };
+    const player = { id: request.headers.get('x-player-id') || '', username: request.headers.get('x-player-name') || 'Игрок', place: 'bakery', x: Number(request.headers.get('x-player-start-x') || 4), y: Number(request.headers.get('x-player-start-y') || 5) };
     const url = new URL(request.url); player.place = url.searchParams.get('place') || 'bakery';
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(player);
