@@ -388,3 +388,21 @@ test('bakery and cheese room action guards read stock values in their own functi
   assert.match(guard, /if\(act==='makeButter'&&cheeseMilk<2\)/);
   assert.match(guard, /if\(act==='makeCheese'&&cheeseMilk<2\)/);
 });
+
+
+test('cloud-save currency validation accepts ordinary decimal strings', () => {
+  const guard = worker.match(/!\\s*\\/(.+?)\\/\\.test\\(parsed\\.crumbs\\)/);
+  assert.ok(guard, 'server validates crumbs with a regular expression');
+  const currencyPattern = new RegExp(guard[1]);
+  for (const value of ['0', '1', '250', '999999999999999999999999999999']) assert.equal(currencyPattern.test(value), true, value);
+  for (const value of ['', '-1', '1.5', 'abc', '1\\\\d']) assert.equal(currencyPattern.test(value), false, value);
+});
+
+test('automatic enterprise purchases and output update the daily ledger', () => {
+  assert.match(clientCode, /function enterpriseBuy\\(id,amount,price,label\\)[\\s\\S]*enterpriseRecordPurchase\\(id,amount,total\\)/);
+  const start = clientCode.indexOf('function applyAutomationHours(hours)');
+  const end = clientCode.indexOf('function catchUpAutomation()', start);
+  assert.ok(start >= 0 && end > start, 'automation cycle exists');
+  const automation = clientCode.slice(start, end);
+  for (const id of ['mill','bakery','farm','cheese']) assert.ok(automation.includes("enterpriseRecordProduction('" + id + "'"), 'daily production missing for ' + id);
+});
