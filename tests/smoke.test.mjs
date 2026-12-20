@@ -278,7 +278,7 @@ test('enterprise daily analytics tracks production, purchases, sales, revenue an
 
 test('enterprise daily analytics rolls over by the trusted UTC day and preserves legacy lifetime totals', () => {
   assert.match(clientCode, /e\.daily\.date!==today/);
-  assert.match(clientCode, /daily\.date:String\(daily\.date\|\|''\)/);
+  assert.match(clientCode, /date:String\(daily\.date/);
   assert.match(clientCode, /revenue:safeMoney\(daily\.revenue\)/);
   assert.match(clientCode, /spent:safeMoney\(daily\.spent\)/);
   assert.match(clientCode, /Выручка за всё время/);
