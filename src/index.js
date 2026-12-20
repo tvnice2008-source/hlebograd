@@ -150,24 +150,9 @@ async function handleApi(request, env) {
   }
 
   if (path === '/api/score' && request.method === 'POST') {
-    const user = await currentUser(request, env);
-    if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
-    if (await rateLimited(request, env, 'score-ip', 80, 60 * 1000)) return json({ error: 'Слишком много запросов рейтинга с этого подключения. Подожди минуту.' }, 429);
-    const { event } = await bodyJson(request, 2048);
-    if (event !== 'bread_sale') return json({ error: 'Рейтинг принимает только события продажи хлеба.' }, 400);
-    const now = Date.now();
-    // Atomic upsert: concurrent requests cannot read the same old score and overwrite each other.
-    // The per-user cooldown is evaluated inside the same SQL statement.
-    const row = await env.DB.prepare(`
-      INSERT INTO scores (user_id, score, updated_at) VALUES (?, '1', ?)
-      ON CONFLICT(user_id) DO UPDATE SET
-        score = CAST(scores.score AS INTEGER) + 1,
-        updated_at = excluded.updated_at
-      WHERE excluded.updated_at - scores.updated_at >= 2500
-      RETURNING CAST(score AS TEXT) AS score
-    `).bind(user.id, now).first();
-    if (!row) return json({ error: 'Слишком частые продажи для рейтинга. Подожди пару секунд.' }, 429);
-    return json({ score: String(row.score) });
+    // Client-reported sale events are forgeable. Keep historical scores read-only
+    // until sales are recorded through a server-authoritative transaction ledger.
+    return json({ error: 'Начисление очков рейтинга временно приостановлено: серверная проверка продаж ещё не реализована.' }, 410);
   }
 
   if (path === '/api/save' && request.method === 'GET') {
