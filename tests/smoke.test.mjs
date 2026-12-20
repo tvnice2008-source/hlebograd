@@ -421,3 +421,19 @@ test('resetting an authenticated game explicitly confirms cloud progress replace
   assert.match(reset, /cloudSave\(true\)/);
   assert.match(reset, /if\(cloudConflict\).*?В облаке осталась прежняя копия/s);
 });
+
+
+test('capacity checks allow recipes that reduce or preserve warehouse occupancy', () => {
+  const guardStart = clientCode.indexOf('function roomActionBlockReason(act){');
+  const guardEnd = clientCode.indexOf('function renderRoomActionPanel()', guardStart);
+  const guard = clientCode.slice(guardStart, guardEnd);
+  assert.match(guard, /if\(\['bakeBatch','bakeRye'\]\.includes\(act\)&&enterpriseRoom\('bakery'\)<1\)/);
+  assert.doesNotMatch(guard, /enterpriseRoom\('cheese'\)<1/);
+  assert.doesNotMatch(guard, /bakeSweet.*enterpriseRoom\('bakery'\)/);
+  assert.match(guard, /if\(act==='trade'&&enterpriseRoom\('mill'\)<1\)/);
+  const actionStart = clientCode.indexOf('function action(a){');
+  const actionEnd = clientCode.indexOf('function info(title,html)', actionStart);
+  const action = clientCode.slice(actionStart, actionEnd);
+  assert.doesNotMatch(action, /case'makeCheese':[\\s\\S]*?enterpriseRoom\('cheese'\)<1/);
+  assert.match(action, /case'trade':[\\s\\S]*?enterpriseRoom\('mill'\)<1/);
+});
