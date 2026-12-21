@@ -421,7 +421,7 @@ body .wholesale-card{gap:8px}
 
 
 
-/* Hlebograd 0.37.7 — baseline browser security headers */
+/* Hlebograd 0.37.8 — account deletion and privacy controls */
 .room-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .room-metrics .metric{padding:10px 9px;min-width:0;border:1px solid #ffffff14;background:#102018}
 .room-metrics .metric b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}

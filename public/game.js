@@ -1227,6 +1227,20 @@ async function syncCloudAfterLogin(){
 function showAccount(user){cloudUpdatedAt=0;cloudConflict=!!s.cloudConflict;onlineUser=user.username;s.name=user.username;$('nickname').value=user.username;mark();$('authCard').classList.add('hidden');$('accountCard').classList.remove('hidden');$('onlinePlayerName').textContent=user.username;onlineStatus('Аккаунт подключён: '+user.username,true);persist();refreshLeaderboard();syncCloudAfterLogin().finally(()=>{applyDailyReset();render();scheduleCloudSync()});if(activePlace)connectOnlineRoom(activePlace)}
 function showGuest(){cloudUpdatedAt=0;cloudConflict=false;if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null}onlineUser=null;$('authCard').classList.remove('hidden');$('accountCard').classList.add('hidden');onlineStatus('Офлайн-режим · подключи аккаунт, чтобы увидеть других игроков');disconnectOnlineRoom()}
 async function auth(mode){const username=$('onlineUser').value.trim(),password=$('onlinePass').value;if(!username||!password){toast('Введи имя и пароль.');return}if(mode==='register'){const error=nicknameError(username);if(error){toast(error);return}}try{const data=await api('/'+mode,{method:'POST',body:JSON.stringify({username,password})});showAccount(data.user);$('onlinePass').value='';toast(mode==='register'?'Аккаунт создан!':'С возвращением, '+data.user.username+'!')}catch(e){toast(e.message)}}
+function deleteAccount(){
+ if(!onlineUser)return;
+ info('Удаление аккаунта',`<p>Это действие безвозвратно удалит аккаунт <b>${escapeBreadText(onlineUser)}</b>, облачное сохранение, исторические очки и все активные сессии.</p><p class="tiny">Локальная копия игры на этом устройстве останется. Перед удалением рекомендуем экспортировать сохранение через меню «Сохранение».</p><label class="tiny" for="deleteAccountPassword">Для подтверждения введи текущий пароль</label><input id="deleteAccountPassword" type="password" maxlength="72" autocomplete="current-password" placeholder="Текущий пароль"><div class="actions" style="margin-top:10px"><button class="danger" id="confirmAccountDelete" type="button">Удалить аккаунт и облако</button><button class="ghost" id="cancelAccountDelete" type="button">Отмена</button></div>`);
+ $('cancelAccountDelete').onclick=closeInfo;
+ $('confirmAccountDelete').onclick=async()=>{
+  const password=$('deleteAccountPassword').value;
+  if(!password){toast('Введи текущий пароль.');return}
+  const button=$('confirmAccountDelete');button.disabled=true;button.textContent='Удаляем…';
+  try{
+   await api('/account',{method:'DELETE',body:JSON.stringify({password})});
+   delete s.cloudConflict;persist();closeInfo();showGuest();$('onlinePass').value='';$('authHint').textContent='Аккаунт и облачная копия удалены. Локальный прогресс остался на этом устройстве.';refreshLeaderboard();toast('Аккаунт и облачная копия удалены. Локальный прогресс сохранён.');
+  }catch(error){button.disabled=false;button.textContent='Удалить аккаунт и облако';toast(error.message)}
+ }
+}
 function publicPlayerProfileHtml(p){
  const ids=Array.isArray(p.achievementIds)?p.achievementIds:[];
  const names=ids.map(id=>achievements[Number(id)]?.[1]).filter(Boolean);
@@ -1282,7 +1296,7 @@ function connectOnlineRoom(place){if(!onlineUser||!place)return;disconnectOnline
 function sendOnlinePosition(){if(!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN||!activePlace)return;onlineSocket.send(JSON.stringify({type:'move',place:activePlace,x:roomPos.x,y:roomPos.y}))}
 function appendRoomChat(m){const log=$('roomChatLog');const row=document.createElement('div');row.className='room-chat-message';const name=document.createElement('b');name.textContent=String(m.username||'Игрок');const msg=document.createElement('span');msg.textContent=String(m.text||'');row.append(name,msg);log.append(row);while(log.children.length>30)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
 function sendRoomChat(){const input=$('roomChatInput'),text=input.value.trim();if(!text||!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN)return;onlineSocket.send(JSON.stringify({type:'chat',text:text.slice(0,160)}));input.value=''}
-$('roomChatSendBtn').onclick=sendRoomChat;$('roomChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendRoomChat()}});$('registerBtn').onclick=()=>auth('register');$('loginBtn').onclick=()=>auth('login');$('logoutBtn').onclick=async()=>{try{await api('/logout',{method:'POST',body:'{}'})}catch{}showGuest();toast('Ты вышел из аккаунта.')};$('cloudSaveBtn').onclick=()=>cloudSave();$('cloudLoadBtn').onclick=cloudLoad;$('refreshBoardBtn').onclick=refreshLeaderboard;
+$('roomChatSendBtn').onclick=sendRoomChat;$('roomChatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendRoomChat()}});$('registerBtn').onclick=()=>auth('register');$('loginBtn').onclick=()=>auth('login');$('logoutBtn').onclick=async()=>{try{await api('/logout',{method:'POST',body:'{}'})}catch{}showGuest();toast('Ты вышел из аккаунта.')};$('deleteAccountBtn').onclick=deleteAccount;$('cloudSaveBtn').onclick=()=>cloudSave();$('cloudLoadBtn').onclick=cloudLoad;$('refreshBoardBtn').onclick=refreshLeaderboard;
 syncServerClock();
 api('/me').then(d=>{if(Number.isFinite(Number(d.serverNow))&&Number(d.serverNow)>0){trustedServerTime=Number(d.serverNow);trustedServerPerf=performance.now()}if(d.user)showAccount(d.user);else showGuest();applyDailyReset();render()}).catch(()=>{showGuest();$('onlineStatus').textContent='Сервер ещё не подключён · одиночная игра доступна';applyDailyReset();render()});
 

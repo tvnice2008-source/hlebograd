@@ -1,14 +1,14 @@
-# Hlebograd — release readiness review (0.37.7)
+# Hlebograd — release readiness review (0.37.8)
 
 **Status: not yet approved for unrestricted public launch.** The current branch has useful hardening, but several product and operational decisions must be completed before inviting a large public audience.
 
 ## Verified in this review
 
-- The live site currently identifies itself as **0.37.5**. Its HTML, client JavaScript and stylesheet match the corresponding repository files byte-for-byte. The 0.37.7 changes are on `ai-development` only and have not been deployed.
+- The live site currently identifies itself as **0.37.5**. Its HTML, client JavaScript and stylesheet match the corresponding repository files byte-for-byte. The 0.37.8 changes are on `ai-development` only and have not been deployed.
 - Live read-only checks returned HTTP 200 for `/api/time`, `/api/me` and `/api/leaderboard`. This is a basic availability check, not a full account or gameplay test.
 - The current branch adds a limit of 40 active WebSocket connections per room and 3 connections per account per room.
 - The Worker adds baseline security headers and a Content Security Policy to HTML responses, including HTML returned by the SPA fallback.
-- The local automated suite currently passes 62 tests. These include source-level regression checks and a mocked Worker response test; they are not a full end-to-end test against production D1 or Durable Objects.
+- The local automated suite currently passes 64 tests. These include source-level regression checks and mocked Worker response tests; they are not a full end-to-end test against production D1 or Durable Objects.
 
 ## Release blockers / decisions
 
@@ -18,11 +18,13 @@ The old score endpoint rejects new client-reported sale events because a browser
 
 **Before advertising a competitive leaderboard:** implement a server-authoritative transaction ledger that validates each sale and updates scores atomically. Do not restore trust in client-reported totals.
 
-### 2. Account recovery and deletion are missing
+### 2. Password recovery is missing; account deletion is now available
 
-The current account flow does not provide a password-reset flow or a self-service account deletion flow. A player who forgets their password may lose access to the cloud save.
+The account card now includes self-service deletion. The server requires the current password, rate-limits attempts, and removes the account, all sessions, historical scores and cloud save in one D1 batch. The browser clears the session cookie; the local save remains on that device and the UI warns players to export it first.
 
-**Before public registration:** decide whether to add a verified recovery channel and account deletion, or clearly limit the first public release and provide a safe support process. Do not promise password recovery until it exists.
+There is still no password-reset flow or verified recovery channel. A player who forgets their password may lose access to the cloud save.
+
+**Before public registration:** decide whether to add a verified recovery channel or clearly explain that forgotten passwords cannot currently be reset. Do not promise password recovery until it exists.
 
 ### 3. Publish a privacy notice and support contact
 

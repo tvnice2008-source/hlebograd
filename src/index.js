@@ -87,7 +87,7 @@ const validNameFormat = name => typeof name === 'string' && /^[\p{L}\p{N}_-]{3,1
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' } });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type' } });
 
   if (path === '/api/register' && request.method === 'POST') {
     if (await rateLimited(request, env, 'register', 5, 60 * 60 * 1000)) return json({ error: 'Слишком много регистраций с этого подключения. Попробуй позже.' }, 429);
@@ -132,6 +132,23 @@ async function handleApi(request, env) {
       throw error;
     }
     return json({ user: { id: user.id, username } });
+  }
+
+  if (path === '/api/account' && request.method === 'DELETE') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Сначала войди в аккаунт.' }, 401);
+    if (await rateLimited(request, env, 'delete-account', 3, 60 * 60 * 1000)) return json({ error: 'Слишком много попыток удаления. Попробуй позже.' }, 429);
+    const { password } = await bodyJson(request, 2048);
+    if (typeof password !== 'string' || password.length < 1 || password.length > 72) return json({ error: 'Введи текущий пароль.' }, 400);
+    const credentials = await env.DB.prepare('SELECT password_salt,password_hash FROM users WHERE id=?').bind(user.id).first();
+    if (!credentials || await passwordHash(password, credentials.password_salt) !== credentials.password_hash) return json({ error: 'Неверный пароль. Аккаунт не удалён.' }, 401);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id),
+      env.DB.prepare('DELETE FROM scores WHERE user_id=?').bind(user.id),
+      env.DB.prepare('DELETE FROM cloud_saves WHERE user_id=?').bind(user.id),
+      env.DB.prepare('DELETE FROM users WHERE id=?').bind(user.id)
+    ]);
+    return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
   }
 
   if (path === '/api/logout' && request.method === 'POST') {

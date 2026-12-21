@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.7'));
-  assert.ok(html.includes('/styles.css?v=0.37.7'));
+  assert.ok(html.includes('/game.js?v=0.37.8'));
+  assert.ok(html.includes('/styles.css?v=0.37.8'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -252,6 +252,61 @@ test('Worker sends security headers on actual HTML responses, including SPA fall
   assert.match(fallback.headers.get('content-security-policy') || '', /frame-ancestors 'none'/);
 });
 
+test('account deletion verifies the password and removes cloud data in one D1 batch', async () => {
+  const portableWorker = worker
+    .replace("import { DurableObject } from 'cloudflare:workers';", '')
+    .replace(/^export class /gm, 'class ')
+    .replace(/^export default /m, 'const __default = ');
+  const app = new Function('DurableObject', portableWorker + '\nreturn __default;')(class {});
+  const password = 'correct-password';
+  const salt = 'test-salt';
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+  const hash = [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const deleted = [];
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            sql, params,
+            run: async () => ({ success: true }),
+            first: async () => {
+              if (sql.includes('SELECT u.id, u.username FROM sessions')) return { id: 'user-1', username: 'Tester' };
+              if (sql.includes('SELECT count FROM rate_limits')) return { count: 1 };
+              if (sql.includes('SELECT password_salt,password_hash FROM users')) return { password_salt: salt, password_hash: hash };
+              return null;
+            }
+          };
+        }
+      };
+    },
+    batch: async statements => { deleted.push(...statements); return []; }
+  };
+  const request = new Request('https://hlebograd.test/api/account', {
+    method: 'DELETE',
+    headers: { cookie: 'hlebograd_session=test-token', 'CF-Connecting-IP': '127.0.0.1', 'content-type': 'application/json' },
+    body: JSON.stringify({ password })
+  });
+  const response = await app.fetch(request, { DB });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.match(response.headers.get('set-cookie') || '', /Max-Age=0/);
+  const sql = deleted.map(statement => statement.sql).join('\n');
+  for (const table of ['sessions', 'scores', 'cloud_saves', 'users']) assert.match(sql, new RegExp('DELETE FROM ' + table));
+  const wrongRequest = new Request('https://hlebograd.test/api/account', { method: 'DELETE', headers: { cookie: 'hlebograd_session=test-token', 'CF-Connecting-IP': '127.0.0.1', 'content-type': 'application/json' }, body: JSON.stringify({ password: 'wrong-password' }) });
+  const wrongResponse = await app.fetch(wrongRequest, { DB });
+  assert.equal(wrongResponse.status, 401);
+  assert.equal(deleted.length, 4, 'wrong password must not delete any data');
+});
+
+test('account deletion control is visible only in the signed-in account card and warns about cloud data', () => {
+  assert.ok(html.includes('id="deleteAccountBtn"'));
+  assert.ok(clientCode.includes("$('deleteAccountBtn').onclick=deleteAccount"));
+  assert.match(clientCode, /безвозвратно удалит аккаунт/);
+  assert.match(clientCode, /Локальная копия игры на этом устройстве останется/);
+});
+
 test('scheduled D1 maintenance removes expired sessions and old rate limits', () => {
   assert.match(worker, /async scheduled\(controller, env, ctx\)/);
   assert.match(worker, /DELETE FROM sessions WHERE expires_at <= \?/);
@@ -350,7 +405,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.37.7'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.8'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
@@ -399,7 +454,7 @@ test('room modal exposes operation categories and a live action summary', () => 
   assert.ok(html.includes('id="roomActionSummary"'));
   assert.ok(html.includes('id="roomQuickActions"'));
   assert.ok(html.includes('Категории операций'));
-  assert.match(stylesheet, /Hlebograd 0\.37\.7/);
+  assert.match(stylesheet, /Hlebograd 0\.37\.8/);
   assert.match(stylesheet, /\.room-action-tabs/);
   assert.match(stylesheet, /\.room-action-grid/);
 });
