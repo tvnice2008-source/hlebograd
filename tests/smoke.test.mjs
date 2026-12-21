@@ -236,6 +236,22 @@ test('static assets and HTML documents receive baseline security headers', () =>
   assert.ok(worker.includes("const isHtml = (headers.get('content-type') || '').toLowerCase().includes('text/html')"));
 });
 
+test('Worker sends security headers on actual HTML responses, including SPA fallback', async () => {
+  const portableWorker = worker
+    .replace("import { DurableObject } from 'cloudflare:workers';", '')
+    .replace(/^export class /gm, 'class ')
+    .replace(/^export default /m, 'const __default = ');
+  const app = new Function('DurableObject', portableWorker + '\nreturn __default;')(class {});
+  const env = { ASSETS: { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html; charset=utf-8' } }) } };
+  const entry = await app.fetch(new Request('https://hlebograd.test/'), env);
+  assert.match(entry.headers.get('content-security-policy') || '', /script-src 'self'/);
+  assert.equal(entry.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(entry.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.match(entry.headers.get('cache-control') || '', /no-store/);
+  const fallback = await app.fetch(new Request('https://hlebograd.test/not-a-real-page'), env);
+  assert.match(fallback.headers.get('content-security-policy') || '', /frame-ancestors 'none'/);
+});
+
 test('scheduled D1 maintenance removes expired sessions and old rate limits', () => {
   assert.match(worker, /async scheduled\(controller, env, ctx\)/);
   assert.match(worker, /DELETE FROM sessions WHERE expires_at <= \?/);
