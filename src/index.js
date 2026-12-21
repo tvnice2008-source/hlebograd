@@ -295,14 +295,20 @@ export default {
     const isEntry = url.pathname === '/' || url.pathname === '/index.html';
     const assetRequest = isEntry ? new Request(new URL('/index.html', url), request) : request;
     const assetResponse = await env.ASSETS.fetch(assetRequest);
+    const headers = new Headers(assetResponse.headers);
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    const isHtml = (headers.get('content-type') || '').toLowerCase().includes('text/html');
+    if (isEntry || isHtml) {
+      headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+    }
     if (isEntry) {
-      const headers = new Headers(assetResponse.headers);
       headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       headers.set('Pragma', 'no-cache');
       headers.set('Expires', '0');
-      return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
     }
-    return assetResponse;
+    return new Response(assetResponse.body, { status: assetResponse.status, statusText: assetResponse.statusText, headers });
   }
 ,
   async scheduled(controller, env, ctx) {

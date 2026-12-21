@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.6'));
-  assert.ok(html.includes('/styles.css?v=0.37.6'));
+  assert.ok(html.includes('/game.js?v=0.37.7'));
+  assert.ok(html.includes('/styles.css?v=0.37.7'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -226,6 +226,16 @@ test('online rooms cap total sockets and per-account connections before acceptin
 });
 
 
+test('static assets and HTML documents receive baseline security headers', () => {
+  assert.match(worker, /headers\.set\('X-Content-Type-Options', 'nosniff'\)/);
+  assert.match(worker, /headers\.set\('Referrer-Policy', 'strict-origin-when-cross-origin'\)/);
+  assert.match(worker, /headers\.set\('Permissions-Policy', 'camera=\(\), microphone=\(\), geolocation=\(\)'\)/);
+  assert.match(worker, /headers\.set\('Content-Security-Policy'/);
+  assert.match(worker, /script-src 'self'/);
+  assert.match(worker, /frame-ancestors 'none'/);
+  assert.ok(worker.includes("const isHtml = (headers.get('content-type') || '').toLowerCase().includes('text/html')"));
+});
+
 test('scheduled D1 maintenance removes expired sessions and old rate limits', () => {
   assert.match(worker, /async scheduled\(controller, env, ctx\)/);
   assert.match(worker, /DELETE FROM sessions WHERE expires_at <= \?/);
@@ -324,7 +334,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.37.6'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.7'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
@@ -373,7 +383,7 @@ test('room modal exposes operation categories and a live action summary', () => 
   assert.ok(html.includes('id="roomActionSummary"'));
   assert.ok(html.includes('id="roomQuickActions"'));
   assert.ok(html.includes('Категории операций'));
-  assert.match(stylesheet, /Hlebograd 0\.37\.6/);
+  assert.match(stylesheet, /Hlebograd 0\.37\.7/);
   assert.match(stylesheet, /\.room-action-tabs/);
   assert.match(stylesheet, /\.room-action-grid/);
 });
