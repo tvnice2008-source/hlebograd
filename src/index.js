@@ -226,14 +226,21 @@ const ROOM_WALLS = {
   cellar: [[1,1],[7,1],[1,2],[7,2]]
 };
 
+const MAX_ROOM_CONNECTIONS = 40;
+const MAX_ACCOUNT_CONNECTIONS = 3;
+
 export class TownRoom extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.ctx = ctx; }
   async fetch(request) {
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('WebSocket required', { status: 426 });
-    const pair = new WebSocketPair();
-    const [client, server] = Object.values(pair);
     const player = { id: request.headers.get('x-player-id') || '', username: request.headers.get('x-player-name') || 'Игрок', place: 'bakery', x: Number(request.headers.get('x-player-start-x') || 4), y: Number(request.headers.get('x-player-start-y') || 5) };
     const url = new URL(request.url); player.place = url.searchParams.get('place') || 'bakery';
+    const activeSockets = this.ctx.getWebSockets();
+    if (activeSockets.length >= MAX_ROOM_CONNECTIONS) return new Response('Комната заполнена. Попробуй подключиться позже.', { status: 503, headers: { 'retry-after': '10' } });
+    const accountConnections = activeSockets.filter(socket => socket.deserializeAttachment()?.id === player.id).length;
+    if (accountConnections >= MAX_ACCOUNT_CONNECTIONS) return new Response('Слишком много подключений к комнате с этого аккаунта.', { status: 429, headers: { 'retry-after': '5' } });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(player);
     this.broadcast();

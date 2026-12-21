@@ -86,8 +86,8 @@ test('advanced warehouse panels are collapsible without removing their controls'
 });
 
 test('HTML loads the extracted versioned client and stylesheet', () => {
-  assert.ok(html.includes('/game.js?v=0.37.5'));
-  assert.ok(html.includes('/styles.css?v=0.37.5'));
+  assert.ok(html.includes('/game.js?v=0.37.6'));
+  assert.ok(html.includes('/styles.css?v=0.37.6'));
 });
 
 test('idle rooms redraw only after state changes or an in-game hour boundary', () => {
@@ -215,6 +215,16 @@ test('room movement is adjacent, rate-limited and blocked by server-side walls',
   assert.match(worker, /sameAccountRecentlySent/);
 });
 
+test('online rooms cap total sockets and per-account connections before accepting WebSockets', () => {
+  assert.match(worker, /const MAX_ROOM_CONNECTIONS = 40/);
+  assert.match(worker, /const MAX_ACCOUNT_CONNECTIONS = 3/);
+  const roomFetch = worker.slice(worker.indexOf('async fetch(request)', worker.indexOf('export class TownRoom')), worker.indexOf('webSocketMessage', worker.indexOf('export class TownRoom')));
+  assert.match(roomFetch, /activeSockets\.length >= MAX_ROOM_CONNECTIONS/);
+  assert.match(roomFetch, /accountConnections >= MAX_ACCOUNT_CONNECTIONS/);
+  assert.ok(roomFetch.indexOf('MAX_ROOM_CONNECTIONS') < roomFetch.indexOf('acceptWebSocket'));
+  assert.ok(roomFetch.indexOf('MAX_ACCOUNT_CONNECTIONS') < roomFetch.indexOf('acceptWebSocket'));
+});
+
 
 test('scheduled D1 maintenance removes expired sessions and old rate limits', () => {
   assert.match(worker, /async scheduled\(controller, env, ctx\)/);
@@ -314,7 +324,7 @@ test('main navigation has icon labels and an announced current section', () => {
 });
 
 test('the design stylesheet owns component styles and desktop/mobile navigation layouts', () => {
-  assert.ok(stylesheet.includes('Hlebograd 0.37.5'));
+  assert.ok(stylesheet.includes('Hlebograd 0.37.6'));
   assert.ok(stylesheet.includes('@media(min-width:961px)'));
   assert.ok(stylesheet.includes('@media(max-width:960px)'));
   assert.ok(stylesheet.includes('focus-visible'));
@@ -363,7 +373,7 @@ test('room modal exposes operation categories and a live action summary', () => 
   assert.ok(html.includes('id="roomActionSummary"'));
   assert.ok(html.includes('id="roomQuickActions"'));
   assert.ok(html.includes('Категории операций'));
-  assert.match(stylesheet, /Hlebograd 0\.37\.5/);
+  assert.match(stylesheet, /Hlebograd 0\.37\.6/);
   assert.match(stylesheet, /\.room-action-tabs/);
   assert.match(stylesheet, /\.room-action-grid/);
 });
